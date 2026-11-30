@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="./resultados.css" />
 </head>
@@ -22,7 +22,7 @@
 
     <!-- ═══ Header ═══ -->
     <header class="results-header glass fade-in">
-      <div class="header-icon">📊</div>
+      <div class="header-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M2 18h7l3-8 5 16 4-12 2 4h7" /></svg></div>
       <div class="header-text">
         <span class="eyebrow">panel de resultados</span>
         <h1>Clínica del Control y la Prevención</h1>
@@ -91,9 +91,9 @@
         <label
           style="font-size: .82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 8px;">Nivel</label>
         <div class="level-chips">
-          <button class="level-chip" data-level="Fortalecido">🟢 Fortalecido</button>
-          <button class="level-chip" data-level="En desarrollo">🟡 En desarrollo</button>
-          <button class="level-chip" data-level="Inicial">🔴 Inicial</button>
+          <button class="level-chip" data-level="Fortalecido"><span class="level-dot" style="--dot:#2e7a6a"></span>Fortalecido</button>
+          <button class="level-chip" data-level="En desarrollo"><span class="level-dot" style="--dot:#c9841f"></span>En desarrollo</button>
+          <button class="level-chip" data-level="Inicial"><span class="level-dot" style="--dot:#e5484d"></span>Inicial</button>
         </div>
       </div>
 

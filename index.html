@@ -8,68 +8,70 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="./styles.css" />
 </head>
 
 <body>
-  <button class="theme-toggle" id="themeToggle" title="Cambiar tema">☀️</button>
+  <button class="theme-toggle" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">☀️</button>
   <div class="app-shell">
-    <aside class="sidebar glass">
+
+    <!-- Ficha lateral: datos del reto y ranking -->
+    <aside class="sidebar">
       <div class="brand-block">
-        <div class="logo-mark">TC</div>
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M2 18h7l3-8 5 16 4-12 2 4h7" /></svg>
+        </div>
         <div>
-          <span class="eyebrow">segundo quiz zen maestro</span>
+          <span class="eyebrow">Segundo quiz · Zen Maestro</span>
           <h1>Clínica del Control y la Prevención</h1>
         </div>
       </div>
       <p class="lead">Fomento de la cultura del control 2026 · MECI y gestión del riesgo.</p>
 
-      <div class="sidebar-cards">
+      <dl class="sidebar-cards">
         <div class="mini-card">
-          <span>Preguntas</span>
-          <strong id="statQuestions">14</strong>
+          <dt>Preguntas</dt>
+          <dd id="statQuestions">14</dd>
         </div>
         <div class="mini-card">
-          <span>Tiempo</span>
-          <strong id="statTime">90 s</strong>
+          <dt>Por pregunta</dt>
+          <dd id="statTime">90 s</dd>
         </div>
         <div class="mini-card">
-          <span>Intento</span>
-          <strong>Único</strong>
+          <dt>Intentos</dt>
+          <dd>1</dd>
         </div>
-      </div>
+      </dl>
 
       <div class="leaderboard-panel">
         <div class="panel-head">
-          <span class="eyebrow">ranking</span>
-          <h2>Leaderboard</h2>
+          <h2>Ranking</h2>
+          <span class="live-dot">en vivo</span>
         </div>
         <div id="leaderboard" class="leaderboard-list">
-          <div class="empty-state">Cargando ranking...</div>
+          <div class="empty-state">Cargando ranking…</div>
         </div>
       </div>
 
-      <div style="margin-top: 18px; text-align: center;">
-        <a href="./resultados.html" style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px;
-                  border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--secondary));
-                  color: #082026; font-weight: 800; font-size: .88rem; text-decoration: none;
-                  transition: transform .15s ease; box-shadow: 0 8px 24px rgba(43,147,255,.15);"
-          onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
-          📊 Ver todos los resultados
-        </a>
-      </div>
+      <a class="results-link" href="./resultados.html">Ver todos los resultados →</a>
     </aside>
 
-    <main class="main glass">
-      <div class="topbar">
+    <main class="main">
+      <!-- Monitor de signos vitales: el electro dibuja un latido por cada respuesta -->
+      <div class="topbar monitor">
         <div class="progress-group">
           <div class="progress-text-row">
             <span id="progressText">Listo para iniciar</span>
             <span id="scoreText">Score: 0</span>
           </div>
-          <div class="progress-track">
+          <svg class="pulse-trace" id="pulseTrace" preserveAspectRatio="none" aria-hidden="true">
+            <path class="pulse-pending" id="pulsePending" />
+            <path class="pulse-done" id="pulseDone" />
+            <circle class="pulse-head" id="pulseHead" r="3.5" />
+          </svg>
+          <div class="progress-track" aria-hidden="true">
             <span id="progressBar"></span>
           </div>
         </div>
@@ -83,33 +85,22 @@
 
       <section class="screen active" id="screenWelcome">
         <div class="hero-card card">
-          <div class="hero-decorations">
-            <div class="hero-orb hero-orb-1"></div>
-            <div class="hero-orb hero-orb-2"></div>
-            <div class="hero-orb hero-orb-3"></div>
-          </div>
+          <svg class="hero-trace" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M0 50 H140 l10 -6 l10 6 H200 l8 10 l14 -56 l14 66 l10 -20 H300 q14 -16 28 0 H430 l8 10 l14 -56 l14 66 l10 -20 H600" />
+          </svg>
           <div class="hero-content">
-            <div class="hero-icon">🏥</div>
-            <span class="eyebrow">segundo quiz zen maestro · fomento de la cultura 2026</span>
+            <span class="eyebrow">Segundo quiz Zen Maestro · Fomento de la cultura 2026</span>
             <h2 class="hero-title">Clínica del Control<br>y la Prevención</h2>
-            <p class="hero-desc">Pon a prueba tus conocimientos sobre el Modelo Estándar de Control Interno (MECI) en este reto institucional.
-              Responde 14 preguntas en 4 secciones y descubre tu nivel.</p>
-            <div class="hero-features">
-              <div class="hero-feature">
-                <span class="hero-feature-icon">📋</span>
-                <span>14 preguntas</span>
-              </div>
-              <div class="hero-feature">
-                <span class="hero-feature-icon">⏱️</span>
-                <span>90s por pregunta</span>
-              </div>
-              <div class="hero-feature">
-                <span class="hero-feature-icon">🏆</span>
-                <span>Ranking en vivo</span>
-              </div>
-            </div>
+            <p class="hero-desc">Pon a prueba lo que sabes del Modelo Estándar de Control Interno (MECI) y la gestión del
+              riesgo. Cada respuesta deja un latido en el monitor: al final verás tu diagnóstico.</p>
+            <ul class="hero-features">
+              <li class="hero-feature"><strong>14</strong> preguntas en 4 secciones</li>
+              <li class="hero-feature"><strong>90 s</strong> por pregunta</li>
+              <li class="hero-feature"><strong>1</strong> intento por correo</li>
+            </ul>
             <div class="actions">
-              <button class="btn btn-primary btn-hero" id="startBtn">Comenzar el reto →</button>
+              <button class="btn btn-primary btn-hero" id="startBtn">Comenzar el reto</button>
             </div>
           </div>
         </div>
@@ -117,21 +108,21 @@
 
       <section class="screen" id="screenForm">
         <div class="card form-card">
-          <span class="eyebrow">registro inicial</span>
+          <span class="eyebrow">Registro</span>
           <h2>Antes de empezar</h2>
-          <p>Diligencia estos datos personales para habilitar el intento.</p>
+          <p>Con estos datos guardamos tu resultado. Solo se permite un intento por correo.</p>
           <div class="field-grid">
             <label class="field">
-              <span>1. Secretaría a la que pertenece</span>
-              <input id="secretaria" type="text" placeholder="Ej. Secretaría General" />
+              <span>Secretaría o dependencia</span>
+              <input id="secretaria" type="text" autocomplete="organization" placeholder="Ej. Secretaría General" />
             </label>
             <label class="field">
-              <span>2. Nombres y apellidos</span>
-              <input id="nombre" type="text" placeholder="Ej. Juan David Pérez" />
+              <span>Nombres y apellidos</span>
+              <input id="nombre" type="text" autocomplete="name" placeholder="Ej. Juan David Pérez" />
             </label>
             <label class="field">
-              <span>3. Correo electrónico</span>
-              <input id="correo" type="email" placeholder="Ej. juan.perez@entidad.gov.co" />
+              <span>Correo electrónico</span>
+              <input id="correo" type="email" autocomplete="email" placeholder="Ej. juan.perez@cundinamarca.gov.co" />
             </label>
           </div>
           <div class="actions">
@@ -152,11 +143,11 @@
             <img src="https://i.ibb.co/p60DCXLR/ZEN-CERCANO.jpg" alt="Gobernación de Cundinamarca" />
             <div class="question-banner-overlay"></div>
           </div>
-          <div class="streak-banner" id="streakBanner">🔥 Racha actual: 0</div>
+          <div class="streak-banner" id="streakBanner">Racha actual: 0</div>
           <h2 class="question-title" id="questionTitle"></h2>
           <div class="options-grid" id="optionsGrid"></div>
           <div class="quiz-footer">
-            <p id="helperText">Selecciona una respuesta antes de continuar.</p>
+            <p id="helperText" aria-live="polite">Selecciona una respuesta antes de continuar.</p>
             <div class="actions compact">
               <button class="btn btn-secondary" id="skipBtn">Saltar</button>
               <button class="btn btn-primary" id="nextBtn" disabled>Siguiente</button>
@@ -167,7 +158,7 @@
 
       <section class="screen" id="screenResult">
         <div class="card result-card">
-          <span class="eyebrow">resultado final</span>
+          <span class="eyebrow">Resultado final</span>
           <h2 id="resultTitle">¡Terminaste!</h2>
           <p id="resultSubtitle">Tu información ya fue enviada.</p>
           <div class="result-stats">
@@ -179,8 +170,8 @@
               <span>Porcentaje</span>
               <strong id="finalPercent">0%</strong>
             </div>
-            <div class="result-box">
-              <span>Nivel</span>
+            <div class="result-box diagnosis">
+              <span>Diagnóstico</span>
               <strong id="finalLevel">Inicial</strong>
             </div>
           </div>
@@ -193,18 +184,21 @@
     </main>
   </div>
 
-  <!-- Section Transition Overlay -->
-  <div id="sectionOverlay" class="section-overlay">
+  <!-- Transición entre secciones -->
+  <div id="sectionOverlay" class="section-overlay" aria-live="polite">
     <div class="section-particles"></div>
     <div class="section-overlay-content">
-      <div class="section-trans-icon" id="sectionTransIcon">🧭</div>
+      <div class="section-trans-icon" id="sectionTransIcon" aria-hidden="true"></div>
       <div class="section-trans-number" id="sectionTransNumber">Sección 1 de 4</div>
       <h2 class="section-trans-name" id="sectionTransName">Principios del MECI</h2>
+      <svg class="overlay-trace" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 40 H110 l6 8 l12 -44 l12 52 l8 -16 H180 q12 -14 24 0 H300" />
+      </svg>
       <div class="section-trans-dots" id="sectionTransDots"></div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="confetti" class="confetti-layer"></div>
 
   <script src="./app.js"></script>

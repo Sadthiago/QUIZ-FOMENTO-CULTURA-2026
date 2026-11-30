@@ -2,10 +2,10 @@
 const API_URL = "/api/results";
 
 const SECTIONS = [
-  { name: 'Principios del MECI', icon: '🧭', color: '#3ed6c8' },
-  { name: 'Componentes del Control Interno', icon: '🏛️', color: '#2b93ff' },
-  { name: 'Roles y Responsabilidades', icon: '👥', color: '#ffca5c' },
-  { name: 'Gestión del Riesgo', icon: '⚠️', color: '#ff7070' }
+  { name: 'Principios del MECI', icon: '🧭', color: '#63e6b4' },
+  { name: 'Componentes del Control Interno', icon: '🏛️', color: '#6cc4f0' },
+  { name: 'Roles y Responsabilidades', icon: '👥', color: '#f0c27a' },
+  { name: 'Gestión del Riesgo', icon: '⚠️', color: '#ff8a80' }
 ];
 
 const COMPONENTES = [
@@ -280,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   $('themeToggle').addEventListener('click', toggleTheme);
 
+  renderPulse();
   loadLeaderboard();
 });
 
@@ -584,7 +585,34 @@ function registerAnswer(selected) {
 function updateHud() {
   $('scoreText').textContent = `Score: ${state.score}`;
   $('streakBadge').textContent = `Racha: ${state.streak}`;
-  $('streakBanner').textContent = `🔥 Racha actual: ${state.streak}`;
+  $('streakBanner').textContent = `Racha actual: ${state.streak}`;
+  renderPulse();
+}
+
+/* ── Electro del monitor: un latido por pregunta respondida ──
+   Correcta = pico alto · parcial = pico medio · incorrecta = onda baja · saltada = línea plana */
+function renderPulse() {
+  const svg = $('pulseTrace');
+  if (!svg) return;
+  const total = QUESTIONS.length;
+  const slot = 60, base = 40, width = total * slot;
+  svg.setAttribute('viewBox', `0 0 ${width} 56`);
+
+  const beat = (x, answer) => {
+    if (!answer || answer.selected === 'Sin respuesta') return ` H${x + slot}`;
+    const peak = answer.isCorrect ? 4 : answer.points > 0 ? 18 : 30;
+    return ` H${x + 14} l4 -4 l4 4 H${x + 26} l3 5 l5 ${peak - base - 5} l5 ${base - peak + 9} l3 -9 H${x + 46} q4 -7 8 0 H${x + slot}`;
+  };
+
+  const answers = state.answers || [];
+  let d = `M0 ${base}`;
+  answers.forEach((a, i) => { d += beat(i * slot, a); });
+  const headX = answers.length * slot;
+  $('pulseDone').setAttribute('d', answers.length ? d : '');
+  $('pulsePending').setAttribute('d', headX < width ? `M${headX} ${base} H${width}` : '');
+  const head = $('pulseHead');
+  head.setAttribute('cx', Math.min(headX, width));
+  head.setAttribute('cy', base);
 }
 
 function startTimer() {
@@ -608,10 +636,13 @@ function paintTimer() {
   const pct = Math.max(0, (state.timeLeft / state.timePerQuestion) * 100);
   $('timerText').textContent = state.timeLeft;
   $('timerRing').style.background = `conic-gradient(var(--warning) ${pct}%, rgba(255,255,255,.08) 0)`;
+  // Alarma del monitor en los últimos 15 segundos
+  document.querySelector('.monitor')?.classList.toggle('low-time', state.timeLeft <= 15);
 }
 
 async function finishQuiz() {
   clearInterval(state.timer);
+  document.querySelector('.monitor')?.classList.remove('low-time');
   $('progressBar').style.width = '100%';
   $('progressText').textContent = 'Completado';
 
@@ -675,7 +706,7 @@ async function loadLeaderboard() {
     renderPodium(filteredRows);
   } catch (error) {
     console.error("Error cargando leaderboard:", error);
-    $('leaderboard').innerHTML = '<div class="empty-state">No fue posible cargar el leaderboard.</div>';
+    $('leaderboard').innerHTML = '<div class="empty-state">No se pudo cargar el ranking. Recarga la página para intentarlo de nuevo.</div>';
   }
 }
 
@@ -780,7 +811,7 @@ function shuffleArray(arr) {
 function launchConfetti(count) {
   const host = $('confetti');
   host.innerHTML = '';
-  const colors = ['#3ed6c8', '#2b93ff', '#ffca5c', '#ff7070', '#ffffff'];
+  const colors = ['#2e7a6a', '#63e6b4', '#c9841f', '#e5484d', '#0f2e29'];
   for (let i = 0; i < count; i++) {
     const piece = document.createElement('span');
     piece.className = 'confetti-piece';

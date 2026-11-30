@@ -3,71 +3,69 @@
    Reuses the quiz design-system variables from styles.css
    ══════════════════════════════════════════════════════ */
 
-/* ── Dark Theme (default) ─────────────────────────── */
+/* ── Tokens: mismo sistema visual del quiz (papel clínico + monitor) ── */
 :root,
-[data-theme="dark"] {
-  --bg: #0a1a26;
-  --bg-2: #0e2330;
-  --surface: rgba(255, 255, 255, .08);
-  --line: rgba(255, 255, 255, .12);
-  --text: #f0f6f6;
-  --text-body: #d6e4e8;
-  --muted: #b4cdd5;
-  --primary: #3ed6c8;
-  --primary-soft: rgba(62, 214, 200, .14);
-  --secondary: #2b93ff;
-  --warning: #ffca5c;
-  --success: #83f0a8;
-  --danger: #ff7070;
-  --radius: 28px;
-  --transition: 200ms cubic-bezier(.16, 1, .3, 1);
-  --card-from: rgba(255, 255, 255, .07);
-  --card-to: rgba(255, 255, 255, .04);
-  --option-bg: rgba(255, 255, 255, .05);
-  --option-hover-border: rgba(62, 214, 200, .34);
-  --input-bg: rgba(255, 255, 255, .06);
-  --btn-secondary-bg: rgba(255, 255, 255, .06);
-  --badge-bg: rgba(255, 255, 255, .06);
-  --overlay-bg: rgba(7, 19, 28, .92);
-  --body-gradient-1: rgba(62, 214, 200, .18);
-  --body-gradient-2: rgba(43, 147, 255, .16);
-  --body-gradient-3: rgba(255, 202, 92, .14);
-  --toast-bg: #07161d;
-  --table-row-hover: rgba(62, 214, 200, .06);
-  --table-header-bg: rgba(255, 255, 255, .04);
-  --scrollbar-thumb: rgba(255, 255, 255, .15);
-  --scrollbar-track: rgba(255, 255, 255, .04);
+[data-theme="light"] {
+  --bg: #eef4f1;
+  --bg-2: #e2ebe7;
+  --surface: #fbfdfc;
+  --line: #cbdbd5;
+  --text: #0f2e29;
+  --text-body: #3e5a54;
+  --muted: #6b8580;
+  --primary: #2e7a6a;
+  --primary-soft: #dcebe6;
+  --secondary: #1d5a4d;
+  --warning: #c9841f;
+  --success: #2e7a6a;
+  --danger: #e5484d;
+  --radius: 14px;
+  --transition: 200ms cubic-bezier(.2, .8, .2, 1);
+  --card-from: #fbfdfc;
+  --card-to: #fbfdfc;
+  --option-bg: #f3f8f6;
+  --option-hover-border: #2e7a6a;
+  --input-bg: #f3f8f6;
+  --btn-secondary-bg: transparent;
+  --badge-bg: #f3f8f6;
+  --overlay-bg: rgba(12, 36, 32, .94);
+  --grid: rgba(46, 122, 106, .07);
+  --grid-bold: rgba(46, 122, 106, .12);
+  --toast-bg: #0c2420;
+  --table-row-hover: #dcebe6;
+  --table-header-bg: #f3f8f6;
+  --scrollbar-thumb: rgba(15, 46, 41, .2);
+  --scrollbar-track: transparent;
 }
 
-/* ── Light Theme ────────────────────────────────────── */
-[data-theme="light"] {
-  --bg: #f0f4f8;
-  --bg-2: #e4eaf0;
-  --surface: rgba(255, 255, 255, .75);
-  --line: rgba(0, 0, 0, .10);
-  --text: #1a2a36;
-  --text-body: #2d3e4a;
-  --muted: #556a75;
-  --primary: #1aac9e;
-  --primary-soft: rgba(26, 172, 158, .12);
-  --secondary: #1f7ae0;
-  --warning: #e6a800;
-  --success: #2da85e;
-  --danger: #d94040;
-  --input-bg: rgba(0, 0, 0, .04);
-  --btn-secondary-bg: rgba(0, 0, 0, .05);
-  --badge-bg: rgba(0, 0, 0, .05);
-  --card-from: rgba(255, 255, 255, .85);
-  --card-to: rgba(255, 255, 255, .65);
-  --option-bg: rgba(0, 0, 0, .03);
-  --body-gradient-1: rgba(26, 172, 158, .1);
-  --body-gradient-2: rgba(31, 122, 224, .08);
-  --body-gradient-3: rgba(230, 168, 0, .08);
-  --toast-bg: #fff;
-  --table-row-hover: rgba(26, 172, 158, .06);
-  --table-header-bg: rgba(0, 0, 0, .03);
-  --scrollbar-thumb: rgba(0, 0, 0, .12);
-  --scrollbar-track: rgba(0, 0, 0, .03);
+[data-theme="dark"] {
+  --bg: #0a1916;
+  --bg-2: #0a1916;
+  --surface: #10231f;
+  --line: rgba(230, 242, 238, .12);
+  --text: #e6f2ee;
+  --text-body: #a9c2bb;
+  --muted: #7d9891;
+  --primary: #4cc3a2;
+  --primary-soft: rgba(76, 195, 162, .14);
+  --secondary: #6fd6b8;
+  --warning: #e9a94a;
+  --success: #4cc3a2;
+  --danger: #ff6b6b;
+  --card-from: #10231f;
+  --card-to: #10231f;
+  --option-bg: #142a25;
+  --option-hover-border: #4cc3a2;
+  --input-bg: #142a25;
+  --btn-secondary-bg: transparent;
+  --badge-bg: #142a25;
+  --grid: rgba(99, 230, 180, .035);
+  --grid-bold: rgba(99, 230, 180, .06);
+  --toast-bg: #06120f;
+  --table-row-hover: rgba(76, 195, 162, .08);
+  --table-header-bg: #142a25;
+  --scrollbar-thumb: rgba(230, 242, 238, .15);
+  --scrollbar-track: transparent;
 }
 
 [data-theme="light"] .glass {
@@ -93,13 +91,15 @@
 }
 
 body {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
   color: var(--text);
-  background:
-    radial-gradient(circle at 15% 15%, var(--body-gradient-1), transparent 20%),
-    radial-gradient(circle at 80% 10%, var(--body-gradient-2), transparent 20%),
-    radial-gradient(circle at 50% 100%, var(--body-gradient-3), transparent 20%),
-    linear-gradient(150deg, var(--bg), var(--bg-2));
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-bold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-bold) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
   min-height: 100vh;
   transition: background .3s ease, color .3s ease;
 }
@@ -118,7 +118,7 @@ button {
 h1,
 h2,
 h3 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
   color: var(--text);
 }
 
@@ -181,10 +181,10 @@ p {
 }
 
 .header-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: #0c2420;
   display: grid;
   place-items: center;
   font-size: 1.8rem;
@@ -238,7 +238,7 @@ p {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  background: var(--primary);
   color: #082026;
   box-shadow: 0 12px 30px rgba(43, 147, 255, .18);
 }
@@ -310,7 +310,7 @@ p {
 
 .kpi-value {
   display: block;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
   font-size: 2rem;
   font-weight: 800;
   color: var(--text);
@@ -832,7 +832,7 @@ tr:nth-child(3) .rank-num {
 }
 
 .donut-center span {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
   font-weight: 800;
   font-size: 1.3rem;
   color: var(--text);
@@ -1073,4 +1073,23 @@ tr:nth-child(3) .rank-num {
     grid-template-columns: 80px 1fr 36px;
     gap: 8px;
   }
+}
+/* Logo de electro y puntos de nivel (reemplazan emojis que Windows 10 no muestra) */
+.header-icon svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: #63e6b4;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.level-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--dot);
 }
