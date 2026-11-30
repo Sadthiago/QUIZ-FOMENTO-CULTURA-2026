@@ -1,0 +1,860 @@
+// Los resultados se guardan en Neon (Postgres) a través de la función serverless /api/results
+const API_URL = "/api/results";
+
+const SECTIONS = [
+  { name: 'Principios del MECI', icon: '🧭', color: '#3ed6c8' },
+  { name: 'Componentes del Control Interno', icon: '🏛️', color: '#2b93ff' },
+  { name: 'Roles y Responsabilidades', icon: '👥', color: '#ffca5c' },
+  { name: 'Gestión del Riesgo', icon: '⚠️', color: '#ff7070' }
+];
+
+const COMPONENTES = [
+  ['A', 'Ambiente de control'],
+  ['B', 'Evaluación de riesgos'],
+  ['C', 'Actividades de control'],
+  ['D', 'Información y comunicación'],
+  ['E', 'Supervisión y monitoreo']
+];
+
+const QUESTIONS = [
+  // Sección 1: Principios del MECI
+  {
+    id: 1,
+    seccion: 'Principios del MECI',
+    pregunta: 'De conformidad con el Modelo Estándar de Control Interno – MECI y con el fin de fortalecer nuestro sistema de control interno, los funcionarios y contratistas de la Gobernación de Cundinamarca debemos conocer y aplicar en nuestras actividades diarias los siguientes principios:',
+    opciones: [
+      ['A', 'Planeación, autodiagnóstico y autogestión.'],
+      ['B', 'Planear, ejecutar, verificar y actuar.'],
+      ['C', 'Autogestión, autocontrol y autoevaluación.'],
+      ['D', 'Autocontrol, autorregulación y autogestión.']
+    ],
+    correcta: 'C',
+    valor: 10
+  },
+  {
+    id: 2,
+    seccion: 'Principios del MECI',
+    pregunta: 'La capacidad institucional para aplicar métodos, normas y procedimientos de manera participativa y transparente se conoce como:',
+    opciones: [
+      ['A', 'Planeación.'],
+      ['B', 'Autogestión.'],
+      ['C', 'Autorregulación.'],
+      ['D', 'Autocontrol.']
+    ],
+    correcta: 'C',
+    valor: 10
+  },
+
+  // Sección 2: Componentes del Control Interno
+  {
+    id: 3,
+    seccion: 'Componentes del Control Interno',
+    pregunta: 'El control interno se compone de 5 elementos clave, los cuales están interrelacionados para garantizar la eficiencia operativa, la confiabilidad financiera y el cumplimiento legal. Los 5 componentes son:',
+    opciones: [
+      ['A', 'Planeación, autodiagnóstico, autogestión, autorregulación y autocontrol.'],
+      ['B', 'Planear, ejecutar, verificar, controlar y actuar.'],
+      ['C', 'Autodiagnóstico, evaluación de riesgos, supervisión, monitoreo e información.'],
+      ['D', 'Ambiente de control, Evaluación de riesgos, Actividades de control, Información y comunicación, y Supervisión y monitoreo.']
+    ],
+    correcta: 'D',
+    valor: 10
+  },
+  {
+    id: 4,
+    seccion: 'Componentes del Control Interno',
+    pregunta: 'El conjunto de normas, valores éticos, estructuras y políticas que establecen la base del sistema de control interno corresponde al componente de:',
+    opciones: COMPONENTES,
+    correcta: 'A',
+    valor: 10
+  },
+  {
+    id: 5,
+    seccion: 'Componentes del Control Interno',
+    pregunta: 'Cuando los funcionarios y contratistas de las dependencias de la Gobernación participamos en la identificación y análisis de los factores o eventos (internos o externos) que puedan afectar el cumplimiento de los objetivos institucionales, estamos aplicando el componente de:',
+    opciones: COMPONENTES,
+    correcta: 'B',
+    valor: 10
+  },
+  {
+    id: 6,
+    seccion: 'Componentes del Control Interno',
+    pregunta: 'El conjunto de políticas, procedimientos y mecanismos operativos diseñados para mitigar los riesgos y asegurar que las directrices de la alta dirección se cumplan, corresponde al componente de:',
+    opciones: COMPONENTES,
+    correcta: 'C',
+    valor: 10
+  },
+  {
+    id: 7,
+    seccion: 'Componentes del Control Interno',
+    pregunta: 'Todas las dependencias debemos garantizar que los datos relevantes se capturen, procesen y transmitan de manera oportuna y clara, tanto al interior de la Gobernación como hacia los grupos de interés. Este componente se relaciona con:',
+    opciones: COMPONENTES,
+    correcta: 'D',
+    valor: 10
+  },
+  {
+    id: 8,
+    seccion: 'Componentes del Control Interno',
+    pregunta: 'El componente del sistema de control interno para adelantar evaluaciones continuas e independientes (a través de auditorías) para asegurar que el sistema de control interno funciona adecuadamente y lograr la mejora continua, está relacionado con:',
+    opciones: COMPONENTES,
+    correcta: 'E',
+    valor: 10
+  },
+
+  // Sección 3: Roles y Responsabilidades
+  {
+    id: 9,
+    seccion: 'Roles y Responsabilidades',
+    pregunta: 'La responsabilidad de aplicar y fortalecer el sistema de control interno en nuestras dependencias recae en:',
+    opciones: [
+      ['A', 'La alta dirección.'],
+      ['B', 'Funcionarios y contratistas.'],
+      ['C', 'Equipos de mejoramiento de los procesos.'],
+      ['D', 'La Oficina de Control Interno.']
+    ],
+    correcta: 'B',
+    valor: 10
+  },
+  {
+    id: 10,
+    seccion: 'Roles y Responsabilidades',
+    pregunta: 'De acuerdo con el Decreto 648 de 2017 (que modifica y adiciona el Decreto 1083 de 2015), le corresponde a la Oficina de Control Interno de la Gobernación de Cundinamarca desarrollar su gestión a través de cinco roles principales. Estos son:',
+    opciones: [
+      ['A', 'Planeación, autodiagnóstico, autogestión, autorregulación y monitoreo.'],
+      ['B', 'Liderazgo estratégico, Enfoque hacia la prevención, Evaluación de la gestión del riesgo, Evaluación y seguimiento, y Relación con entes externos de control.'],
+      ['C', 'Autodiagnóstico, evaluación de riesgos, supervisión, monitoreo e información.'],
+      ['D', 'Ambiente de control, Evaluación de riesgos, Actividades de control, Información y comunicación, y Supervisión y monitoreo.']
+    ],
+    correcta: 'B',
+    valor: 10
+  },
+  {
+    id: 11,
+    seccion: 'Roles y Responsabilidades',
+    pregunta: 'La Oficina de Control Interno fue informada de una visita de la Contraloría de Cundinamarca. Con el fin de brindar apoyo mediante la articulación con las dependencias que van a ser auditadas, fomentar un adecuado ambiente entre las partes y verificar que la información requerida sea entregada de manera oportuna, íntegra y pertinente, está ejerciendo el rol de:',
+    opciones: [
+      ['A', 'Monitoreo e información.'],
+      ['B', 'Liderazgo estratégico.'],
+      ['C', 'Enfoque hacia la prevención.'],
+      ['D', 'Relación con entes externos de control.']
+    ],
+    correcta: 'D',
+    valor: 10
+  },
+
+  // Sección 4: Gestión del Riesgo
+  {
+    id: 12,
+    seccion: 'Gestión del Riesgo',
+    pregunta: 'Uno de los roles de la Oficina de Control Interno consiste en realizar la Evaluación de la gestión de riesgos, es decir, verificar que los riesgos estén identificados, valorados y controlados. En ese sentido, a las dependencias les corresponde adelantar la gestión de los riesgos, lo que implica:',
+    opciones: [
+      ['A', 'Identificar, analizar y evaluar los riesgos que puedan afectar los objetivos de sus procesos.'],
+      ['B', 'Definir el tratamiento o mitigación, mediante la implementación de acciones para evitarlo, reducirlo o transferirlo.'],
+      ['C', 'A y B son ciertas.'],
+      ['D', 'Ninguna de las anteriores.']
+    ],
+    correcta: 'C',
+    fixedOrder: true, // "A y B son ciertas" depende del orden de las opciones
+    valor: 10
+  },
+  {
+    id: 13,
+    seccion: 'Gestión del Riesgo',
+    pregunta: 'La probabilidad de que ocurra un evento adverso que cause un daño, perjuicio o pérdida a las personas, los bienes, al medio ambiente o a la Gobernación, corresponde a:',
+    opciones: [
+      ['A', 'Un peligro.'],
+      ['B', 'Un riesgo.'],
+      ['C', 'Una situación fortuita.'],
+      ['D', 'Un suceso desafortunado.']
+    ],
+    correcta: 'B',
+    valor: 10
+  },
+  {
+    id: 14,
+    seccion: 'Gestión del Riesgo',
+    tipo: 'relacion',
+    pregunta: 'Existen varios tipos de riesgo que pueden afectar el cumplimiento de los objetivos institucionales. ¿Con qué tipo de riesgo se relaciona cada una de las siguientes situaciones?',
+    tiposRiesgo: [
+      ['A', 'Riesgos de gestión'],
+      ['B', 'Riesgos fiscales'],
+      ['C', 'Riesgos de seguridad y salud en el trabajo'],
+      ['D', 'Riesgos informáticos']
+    ],
+    situaciones: [
+      ['S1', 'Mala configuración de accesos, pérdida de dispositivos, contraseñas débiles o falta de concientización.', 'D'],
+      ['S2', 'Posible afectación reputacional por responder una PQRSD fuera del plazo, debido a falta de seguimiento oportuno.', 'A'],
+      ['S3', 'Un evento que causa daño a los recursos públicos, sanciones o desviaciones financieras debido al incumplimiento o la mala gestión de las obligaciones tributarias.', 'B'],
+      ['S4', 'La probabilidad de que un servidor público sufra un daño, lesión o enfermedad laboral como consecuencia de la exposición a un peligro en su entorno laboral.', 'C']
+    ],
+    valor: 10 // puntaje proporcional a las relaciones correctas (redondeado a entero)
+  }
+];
+
+/* ── Normalización de Secretarías ── */
+const SECRETARIA_ALIASES = [
+  { keywords: ['uaegrd'], canonical: 'UAEGRD' },
+  { keywords: ['uaegrc'], canonical: 'UAEGRD' },
+  { keywords: ['gestion', 'riesgo'], canonical: 'UAEGRD' },
+  { keywords: ['hacienda'], canonical: 'Secretaría de Hacienda' },
+  { keywords: ['gobierno'], canonical: 'Secretaría de Gobierno' },
+  { keywords: ['salud'], canonical: 'Secretaría de Salud' },
+  { keywords: ['educacion'], canonical: 'Secretaría de Educación' },
+  { keywords: ['planeacion'], canonical: 'Secretaría de Planeación' },
+  { keywords: ['infraestructura'], canonical: 'Secretaría de Infraestructura' },
+  { keywords: ['desarrollo', 'social'], canonical: 'Secretaría de Desarrollo Social' },
+  { keywords: ['desarrollo', 'economico'], canonical: 'Secretaría de Desarrollo Económico' },
+  { keywords: ['ambiente'], canonical: 'Secretaría de Ambiente' },
+  { keywords: ['medio', 'ambiente'], canonical: 'Secretaría de Medio Ambiente' },
+  { keywords: ['cultura'], canonical: 'Secretaría de Cultura' },
+  { keywords: ['deporte'], canonical: 'Secretaría del Deporte' },
+  { keywords: ['juridica'], canonical: 'Secretaría Jurídica' },
+  { keywords: ['administrativa'], canonical: 'Secretaría Administrativa' },
+  { keywords: ['general'], canonical: 'Secretaría General' },
+  { keywords: ['tic'], canonical: 'Secretaría TIC' },
+  { keywords: ['tecnologia'], canonical: 'Secretaría TIC' },
+  { keywords: ['mujer'], canonical: 'Secretaría de la Mujer' },
+  { keywords: ['movilidad'], canonical: 'Secretaría de Movilidad' },
+  { keywords: ['vivienda'], canonical: 'Secretaría de Vivienda' },
+  { keywords: ['seguridad'], canonical: 'Secretaría de Seguridad' },
+  { keywords: ['transparencia'], canonical: 'Secretaría de Transparencia' },
+  { keywords: ['interior'], canonical: 'Secretaría del Interior' },
+  { keywords: ['agricultura'], canonical: 'Secretaría de Agricultura' },
+  { keywords: ['turismo'], canonical: 'Secretaría de Turismo' },
+  { keywords: ['participacion'], canonical: 'Secretaría de Participación' },
+  { keywords: ['control', 'interno'], canonical: 'Oficina de Control Interno' },
+  { keywords: ['contraloria'], canonical: 'Contraloría' },
+  { keywords: ['personeria'], canonical: 'Personería' },
+];
+
+function stripDiacritics(str) {
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function normalizeSecretaria(raw) {
+  try {
+    const val = String(raw || '').trim();
+    if (!val) return 'Sin dato';
+    const cleaned = stripDiacritics(val.replace(/\s+/g, ' '));
+    for (const alias of SECRETARIA_ALIASES) {
+      if (alias.keywords.every(kw => cleaned.includes(kw))) {
+        return alias.canonical;
+      }
+    }
+    return val.replace(/\s+/g, ' ').replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  } catch (e) {
+    return String(raw || 'Sin dato');
+  }
+}
+
+const state = {
+  participant: null,
+  questions: [],
+  currentIndex: 0,
+  selectedAnswer: null,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  answers: [],
+  timePerQuestion: 90,
+  timeLeft: 90,
+  timer: null,
+  startAt: null,
+  leaderboard: [],
+  currentSection: null
+};
+
+const $ = (id) => document.getElementById(id);
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('startBtn').addEventListener('click', () => showScreen('screenForm'));
+  $('backWelcomeBtn').addEventListener('click', () => showScreen('screenWelcome'));
+  $('validateBtn').addEventListener('click', startQuiz);
+  $('nextBtn').addEventListener('click', nextQuestion);
+  $('skipBtn').addEventListener('click', skipQuestion);
+  $('restartBtn').addEventListener('click', resetExperience);
+  $('statQuestions').textContent = QUESTIONS.length;
+  $('statTime').textContent = `${state.timePerQuestion} s`;
+  $('timerText').textContent = state.timePerQuestion;
+
+  // Theme toggle
+  initTheme();
+  $('themeToggle').addEventListener('click', toggleTheme);
+
+  loadLeaderboard();
+});
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+async function startQuiz() {
+  const secretaria = $('secretaria').value.trim();
+  const nombre = $('nombre').value.trim();
+  const correo = $('correo').value.trim().toLowerCase();
+  if (!secretaria || !nombre || !correo) {
+    toast('Completa todos los campos (Secretaría, Nombre y Correo).');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    toast('Ingresa un correo electrónico válido.');
+    return;
+  }
+
+  // Intento único: verificar en Neon que el correo no haya participado antes
+  const btn = $('validateBtn');
+  btn.disabled = true;
+  try {
+    const response = await fetch(`${API_URL}?check=${encodeURIComponent(correo)}`);
+    const data = await response.json();
+    if (data.exists) {
+      toast('Este correo ya registró un intento. Solo se permite uno por persona.');
+      return;
+    }
+  } catch (error) {
+    console.error(error);
+    toast('No fue posible validar el correo. Revisa tu conexión.');
+    return;
+  } finally {
+    btn.disabled = false;
+  }
+
+  state.participant = { secretaria, nombre, correo };
+  state.questions = prepareQuestions(QUESTIONS);
+  state.currentIndex = 0;
+  state.selectedAnswer = null;
+  state.score = 0;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.answers = [];
+  state.startAt = Date.now();
+  state.currentSection = null;
+  updateHud();
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+/* Prepares questions keeping section order but shuffling options within each question */
+function prepareQuestions(source) {
+  return source.map(q => {
+    if (q.tipo === 'relacion') return { ...q, situaciones: shuffleArray([...q.situaciones]) };
+    if (q.fixedOrder) return { ...q };
+    return { ...q, opciones: shuffleArray([...q.opciones]) };
+  });
+}
+
+function renderQuestion() {
+  const q = state.questions[state.currentIndex];
+  if (!q) {
+    finishQuiz();
+    return;
+  }
+
+  const newSection = q.seccion;
+  const isNewSection = state.currentSection !== newSection;
+  state.currentSection = newSection;
+
+  if (isNewSection) {
+    showSectionTransition(newSection, () => {
+      displayQuestion(q);
+    });
+  } else {
+    animateQuestionSwap(() => {
+      displayQuestion(q);
+    });
+  }
+}
+
+function displayQuestion(q) {
+  $('sectionChip').textContent = q.seccion;
+  $('countChip').textContent = `Pregunta ${state.currentIndex + 1} de ${state.questions.length}`;
+  $('bonusChip').textContent = `+${q.valor} pts`;
+
+  // Show image banner only for first 5 questions
+  const banner = $('questionBanner');
+  if (q.id <= 5) {
+    banner.classList.add('visible');
+  } else {
+    banner.classList.remove('visible');
+  }
+
+  $('questionTitle').textContent = q.pregunta;
+  $('helperText').textContent = 'Selecciona una respuesta antes de continuar.';
+  $('nextBtn').disabled = true;
+  $('progressText').textContent = `Avance ${state.currentIndex + 1}/${state.questions.length}`;
+  $('progressBar').style.width = `${(state.currentIndex / state.questions.length) * 100}%`;
+  state.selectedAnswer = null;
+
+  const grid = $('optionsGrid');
+  grid.innerHTML = '';
+
+  if (q.tipo === 'relacion') {
+    renderMatching(q, grid);
+    startTimer();
+    return;
+  }
+
+  q.opciones.forEach(([key, text], i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-card';
+    btn.style.animationDelay = `${i * 80}ms`;
+    btn.innerHTML = `
+      <div class="option-text">${escapeHtml(text)}</div>
+      <div class="option-mark"></div>
+    `;
+    btn.addEventListener('click', () => selectAnswer(key, btn));
+    grid.appendChild(btn);
+  });
+
+  // Add entrance animation to options
+  grid.querySelectorAll('.option-card').forEach(card => {
+    card.classList.add('option-enter');
+    card.addEventListener('animationend', () => card.classList.remove('option-enter'), { once: true });
+  });
+
+  startTimer();
+}
+
+/* Pregunta de relacionar: cada situación se asocia a un tipo de riesgo con un selector */
+function renderMatching(q, grid) {
+  state.selectedAnswer = {};
+  $('helperText').textContent = 'Relaciona cada situación con un tipo de riesgo.';
+  q.situaciones.forEach(([id, text], i) => {
+    const row = document.createElement('label');
+    row.className = 'option-card match-row option-enter';
+    row.style.animationDelay = `${i * 80}ms`;
+    row.innerHTML = `
+      <div class="option-text">${escapeHtml(text)}</div>
+      <select class="match-select" data-id="${id}">
+        <option value="">Selecciona el tipo de riesgo…</option>
+        ${q.tiposRiesgo.map(([key, label]) => `<option value="${key}">${escapeHtml(label)}</option>`).join('')}
+      </select>
+    `;
+    row.addEventListener('animationend', () => row.classList.remove('option-enter'), { once: true });
+    row.querySelector('select').addEventListener('change', (e) => {
+      if (e.target.value) state.selectedAnswer[id] = e.target.value;
+      else delete state.selectedAnswer[id];
+      row.classList.toggle('selected', Boolean(e.target.value));
+      const done = Object.keys(state.selectedAnswer).length === q.situaciones.length;
+      $('nextBtn').disabled = !done;
+      $('helperText').textContent = done ? 'Relaciones registradas. Puedes continuar.' : 'Relaciona cada situación con un tipo de riesgo.';
+      playTone(540, 0.05, 'sine');
+    });
+    grid.appendChild(row);
+  });
+}
+
+/* Animate question swap (within same section) */
+function animateQuestionSwap(callback) {
+  const quizCard = document.querySelector('.quiz-card');
+  quizCard.classList.add('question-exit');
+  setTimeout(() => {
+    quizCard.classList.remove('question-exit');
+    quizCard.classList.add('question-enter');
+    callback();
+    setTimeout(() => quizCard.classList.remove('question-enter'), 400);
+  }, 250);
+}
+
+/* Shows a full-screen section transition animation */
+function showSectionTransition(sectionName, callback) {
+  const sectionData = SECTIONS.find(s => s.name === sectionName) || SECTIONS[0];
+  const sectionIndex = SECTIONS.findIndex(s => s.name === sectionName);
+  const overlay = $('sectionOverlay');
+
+  // Set content
+  $('sectionTransIcon').textContent = sectionData.icon;
+  $('sectionTransName').textContent = sectionData.name;
+  $('sectionTransNumber').textContent = `Sección ${sectionIndex + 1} de ${SECTIONS.length}`;
+
+  // Set accent color
+  overlay.style.setProperty('--section-accent', sectionData.color);
+
+  // Build progress dots
+  const dotsContainer = $('sectionTransDots');
+  dotsContainer.innerHTML = SECTIONS.map((s, i) =>
+    `<div class="section-dot ${i <= sectionIndex ? 'active' : ''}" style="--dot-color: ${s.color}"></div>`
+  ).join('');
+
+  // Create floating particles
+  spawnSectionParticles(overlay, sectionData.color);
+
+  // Show overlay
+  overlay.classList.add('visible');
+
+  // Auto-hide after animation
+  setTimeout(() => {
+    overlay.classList.add('leaving');
+    setTimeout(() => {
+      overlay.classList.remove('visible', 'leaving');
+      callback();
+    }, 500);
+  }, 2000);
+}
+
+/* Spawn floating particles for section transition */
+function spawnSectionParticles(container, color) {
+  const particleLayer = container.querySelector('.section-particles');
+  particleLayer.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('span');
+    p.className = 'section-particle';
+    p.style.left = `${Math.random() * 100}%`;
+    p.style.top = `${Math.random() * 100}%`;
+    p.style.width = p.style.height = `${4 + Math.random() * 10}px`;
+    p.style.background = color;
+    p.style.animationDelay = `${Math.random() * 1.2}s`;
+    p.style.animationDuration = `${1.5 + Math.random() * 1.5}s`;
+    particleLayer.appendChild(p);
+  }
+}
+
+function selectAnswer(letter, button) {
+  document.querySelectorAll('.option-card').forEach(el => el.classList.remove('selected'));
+  button.classList.add('selected');
+  state.selectedAnswer = letter;
+  $('nextBtn').disabled = false;
+  $('helperText').textContent = 'Respuesta registrada. Puedes continuar.';
+  playTone(540, 0.05, 'sine');
+}
+
+function nextQuestion() {
+  if (!state.selectedAnswer) {
+    toast('Selecciona una opción o usa Saltar.');
+    return;
+  }
+  registerAnswer(state.selectedAnswer);
+}
+
+function skipQuestion() {
+  registerAnswer(null);
+}
+
+function registerAnswer(selected) {
+  clearInterval(state.timer);
+  const q = state.questions[state.currentIndex];
+  let isCorrect, gained, correctKey = q.correcta;
+  if (q.tipo === 'relacion') {
+    // Puntaje proporcional a las relaciones acertadas
+    const sel = selected || {};
+    const hits = q.situaciones.filter(([id, , key]) => sel[id] === key).length;
+    isCorrect = hits === q.situaciones.length;
+    gained = Math.round((hits / q.situaciones.length) * q.valor);
+    correctKey = Object.fromEntries(q.situaciones.map(([id, , key]) => [id, key]));
+    if (selected && !Object.keys(selected).length) selected = null;
+  } else {
+    isCorrect = selected === q.correcta;
+    gained = isCorrect ? q.valor : 0;
+  }
+
+  if (!isCorrect && gained > 0) {
+    // Relación parcialmente correcta: suma puntos pero corta la racha
+    state.score += gained;
+    state.streak = 0;
+    toast(`Respuesta parcial: +${gained} puntos`);
+    playTone(440, 0.08, 'triangle');
+  } else if (isCorrect) {
+    state.score += gained;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    toast(`¡Correcto! +${gained} puntos`);
+    playSuccessSound();
+    if (state.streak >= 3) launchConfetti(26);
+  } else {
+    state.streak = 0;
+    toast(selected ? 'Respuesta registrada.' : 'Pregunta saltada.');
+    playTone(selected ? 220 : 180, 0.08, selected ? 'square' : 'sawtooth');
+  }
+
+  state.answers.push({
+    id: q.id,
+    seccion: q.seccion,
+    selected: selected || 'Sin respuesta',
+    correct: correctKey,
+    isCorrect,
+    timeRemaining: state.timeLeft,
+    points: gained
+  });
+
+  state.currentIndex += 1;
+  updateHud();
+  renderQuestion();
+}
+
+function updateHud() {
+  $('scoreText').textContent = `Score: ${state.score}`;
+  $('streakBadge').textContent = `Racha: ${state.streak}`;
+  $('streakBanner').textContent = `🔥 Racha actual: ${state.streak}`;
+}
+
+function startTimer() {
+  clearInterval(state.timer);
+  state.timeLeft = state.timePerQuestion;
+  paintTimer();
+  state.timer = setInterval(() => {
+    state.timeLeft -= 1;
+    paintTimer();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      toast('Tiempo agotado.');
+      // En la pregunta de relacionar se califican las relaciones que alcanzó a marcar
+      const partial = state.selectedAnswer && typeof state.selectedAnswer === 'object' ? state.selectedAnswer : null;
+      registerAnswer(partial);
+    }
+  }, 1000);
+}
+
+function paintTimer() {
+  const pct = Math.max(0, (state.timeLeft / state.timePerQuestion) * 100);
+  $('timerText').textContent = state.timeLeft;
+  $('timerRing').style.background = `conic-gradient(var(--warning) ${pct}%, rgba(255,255,255,.08) 0)`;
+}
+
+async function finishQuiz() {
+  clearInterval(state.timer);
+  $('progressBar').style.width = '100%';
+  $('progressText').textContent = 'Completado';
+
+  const maxScore = QUESTIONS.reduce((sum, q) => sum + q.valor, 0);
+  const percentage = Math.round((state.score / maxScore) * 100);
+  const level = percentage >= 85 ? 'Fortalecido' : percentage >= 60 ? 'En desarrollo' : 'Inicial';
+  const payload = {
+    secretaria: state.participant.secretaria,
+    nombre: state.participant.nombre,
+    correo: state.participant.correo,
+    score: state.score,
+    percentage,
+    level,
+    timeSpent: Math.round((Date.now() - state.startAt) / 1000),
+    bestStreak: state.bestStreak,
+    answers: state.answers
+  };
+
+  $('finalScore').textContent = state.score;
+  $('finalPercent').textContent = `${percentage}%`;
+  $('finalLevel').textContent = level;
+  $('resultTitle').textContent = `${state.participant.nombre}, terminaste el reto.`;
+  $('resultSubtitle').textContent = `Secretaría: ${state.participant.secretaria}. Guardando tu resultado...`;
+  showScreen('screenResult');
+  launchConfetti(48);
+  playFinishSound();
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (!data.ok) throw new Error(data.message || 'No se pudo guardar');
+    $('resultSubtitle').textContent = `Secretaría: ${state.participant.secretaria}. Resultado guardado correctamente.`;
+    toast('Resultado guardado.');
+    await loadLeaderboard();
+  } catch (error) {
+    console.error(error);
+    $('resultSubtitle').textContent = `No fue posible guardar el resultado: ${error.message}`;
+    toast('Error al guardar el resultado.');
+  }
+}
+
+async function loadLeaderboard() {
+  try {
+    const response = await fetch(API_URL);
+    const data = await response.json();
+    const leaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+
+    const filteredRows = leaderboard.map(item => ({
+      ...item,
+      secretaria: normalizeSecretaria(item.secretaria)
+    })).filter(item =>
+      !['PRUEBA', 'prueba', 'x', '.', 'Participante'].includes(item.nombre)
+    );
+
+    state.leaderboard = filteredRows;
+    renderLeaderboard(filteredRows);
+    renderPodium(filteredRows);
+  } catch (error) {
+    console.error("Error cargando leaderboard:", error);
+    $('leaderboard').innerHTML = '<div class="empty-state">No fue posible cargar el leaderboard.</div>';
+  }
+}
+
+function parseCsvLine(line) {
+  const result = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (char === '"') {
+      inQuotes = !inQuotes;
+    } else if (char === ',' && !inQuotes) {
+      result.push(cur.trim());
+      cur = "";
+    } else {
+      cur += char;
+    }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+/** 
+ * Protege la privacidad mostrando solo el primer nombre y la inicial del apellido.
+ * Ejemplo: "Santiago Calderon" -> "Santiago C."
+ */
+function maskName(name) {
+  if (!name || name === 'Participante' || name === 'PRUEBA') return name;
+  const parts = name.trim().split(/\s+/);
+  if (parts.length <= 1) return parts[0];
+  const firstName = parts[0];
+  const lastInitial = parts[1][0] ? parts[1][0].toUpperCase() + '.' : '';
+  return `${firstName} ${lastInitial}`;
+}
+
+function renderLeaderboard(items) {
+  const box = $('leaderboard');
+  if (!items.length) {
+    box.innerHTML = '<div class="empty-state">Aún no hay resultados registrados.</div>';
+    return;
+  }
+  box.innerHTML = items.slice(0, 10).map((item, index) => `
+    <div class="leader-item top-${index + 1}">
+      <div class="leader-rank">${index + 1}</div>
+      <div>
+        <div class="leader-name">${escapeHtml(item.nombre || 'Participante')}</div>
+        <div class="leader-meta">${escapeHtml(item.secretaria || '')} · ${escapeHtml(item.level || '')}</div>
+      </div>
+      <div class="leader-score">${Number(item.score || 0)} pts</div>
+    </div>
+  `).join('');
+}
+
+function renderPodium(items) {
+  const podium = $('podium');
+  if (!items.length) {
+    podium.innerHTML = '';
+    return;
+  }
+  const top = [items[1], items[0], items[2]];
+  const classes = ['second', 'first', 'third'];
+  const medals = ['🥈', '🥇', '🥉'];
+  podium.innerHTML = top.map((item, index) => item ? `
+    <div class="podium-card ${classes[index]}">
+      <div class="podium-medal">${medals[index]}</div>
+      <strong>${escapeHtml(item.nombre || 'Participante')}</strong>
+      <p>${escapeHtml(item.secretaria || '')}</p>
+      <div class="leader-score" style="margin-top:10px">${Number(item.score || 0)} pts</div>
+    </div>
+  ` : `<div class="podium-card ${classes[index]}"><div class="podium-medal">${medals[index]}</div><p>Sin dato</p></div>`).join('');
+}
+
+function resetExperience() {
+  $('secretaria').value = '';
+  $('nombre').value = '';
+  $('correo').value = '';
+  state.participant = null;
+  state.questions = [];
+  state.currentIndex = 0;
+  state.selectedAnswer = null;
+  state.score = 0;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.answers = [];
+  state.startAt = null;
+  state.currentSection = null;
+  updateHud();
+  $('progressBar').style.width = '0%';
+  $('progressText').textContent = 'Listo para iniciar';
+  $('timerText').textContent = state.timePerQuestion;
+  showScreen('screenWelcome');
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function launchConfetti(count) {
+  const host = $('confetti');
+  host.innerHTML = '';
+  const colors = ['#3ed6c8', '#2b93ff', '#ffca5c', '#ff7070', '#ffffff'];
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'confetti-piece';
+    piece.style.left = `${Math.random() * 100}vw`;
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.opacity = '.95';
+    piece.style.transform = `translateY(0) rotate(${Math.random() * 360}deg)`;
+    piece.style.animationDelay = `${Math.random() * .4}s`;
+    host.appendChild(piece);
+  }
+  setTimeout(() => { host.innerHTML = ''; }, 3200);
+}
+
+function playTone(freq, duration, type = 'sine') {
+  try {
+    const context = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = context.createOscillator();
+    const gain = context.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = .03;
+    osc.connect(gain);
+    gain.connect(context.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(.0001, context.currentTime + duration);
+    osc.stop(context.currentTime + duration);
+  } catch (e) { }
+}
+
+function playSuccessSound() {
+  playTone(660, .08, 'triangle');
+  setTimeout(() => playTone(860, .08, 'triangle'), 90);
+}
+
+function playFinishSound() {
+  playTone(523, .1, 'triangle');
+  setTimeout(() => playTone(659, .1, 'triangle'), 120);
+  setTimeout(() => playTone(784, .18, 'triangle'), 240);
+}
+
+function toast(message) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(el._hide);
+  el._hide = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function escapeHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+/* ── Theme Toggle ──────────────────────────────────── */
+/* ── Theme Toggle ──────────────────────────────────── */
+function initTheme() {
+  const saved = localStorage.getItem('quiz-theme') || 'light';
+  applyTheme(saved);
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const next = current === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+}
+
+function applyTheme(theme) {
+  const html = document.documentElement;
+  const validTheme = theme === 'dark' ? 'dark' : 'light';
+  html.setAttribute('data-theme', validTheme);
+  localStorage.setItem('quiz-theme', validTheme);
+
+  const btn = $('themeToggle');
+  if (btn) {
+    btn.textContent = validTheme === 'light' ? '☀️' : '🌙';
+  }
+}

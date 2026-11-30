@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Zen Maestro — Fomento de la Cultura del Control 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <button class="theme-toggle" id="themeToggle" title="Cambiar tema">☀️</button>
+  <div class="app-shell">
+    <aside class="sidebar glass">
+      <div class="brand-block">
+        <div class="logo-mark">TC</div>
+        <div>
+          <span class="eyebrow">segundo quiz zen maestro</span>
+          <h1>Clínica del Control y la Prevención</h1>
+        </div>
+      </div>
+      <p class="lead">Fomento de la cultura del control 2026 · MECI y gestión del riesgo.</p>
+
+      <div class="sidebar-cards">
+        <div class="mini-card">
+          <span>Preguntas</span>
+          <strong id="statQuestions">14</strong>
+        </div>
+        <div class="mini-card">
+          <span>Tiempo</span>
+          <strong id="statTime">90 s</strong>
+        </div>
+        <div class="mini-card">
+          <span>Intento</span>
+          <strong>Único</strong>
+        </div>
+      </div>
+
+      <div class="leaderboard-panel">
+        <div class="panel-head">
+          <span class="eyebrow">ranking</span>
+          <h2>Leaderboard</h2>
+        </div>
+        <div id="leaderboard" class="leaderboard-list">
+          <div class="empty-state">Cargando ranking...</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; text-align: center;">
+        <a href="./resultados.html" style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px;
+                  border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--secondary));
+                  color: #082026; font-weight: 800; font-size: .88rem; text-decoration: none;
+                  transition: transform .15s ease; box-shadow: 0 8px 24px rgba(43,147,255,.15);"
+          onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+          📊 Ver todos los resultados
+        </a>
+      </div>
+    </aside>
+
+    <main class="main glass">
+      <div class="topbar">
+        <div class="progress-group">
+          <div class="progress-text-row">
+            <span id="progressText">Listo para iniciar</span>
+            <span id="scoreText">Score: 0</span>
+          </div>
+          <div class="progress-track">
+            <span id="progressBar"></span>
+          </div>
+        </div>
+        <div class="hud-row">
+          <div class="badge warning" id="streakBadge">Racha: 0</div>
+          <div class="timer-wrap" id="timerRing">
+            <div class="timer-inner"><span id="timerText">90</span></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="screen active" id="screenWelcome">
+        <div class="hero-card card">
+          <div class="hero-decorations">
+            <div class="hero-orb hero-orb-1"></div>
+            <div class="hero-orb hero-orb-2"></div>
+            <div class="hero-orb hero-orb-3"></div>
+          </div>
+          <div class="hero-content">
+            <div class="hero-icon">🏥</div>
+            <span class="eyebrow">segundo quiz zen maestro · fomento de la cultura 2026</span>
+            <h2 class="hero-title">Clínica del Control<br>y la Prevención</h2>
+            <p class="hero-desc">Pon a prueba tus conocimientos sobre el Modelo Estándar de Control Interno (MECI) en este reto institucional.
+              Responde 14 preguntas en 4 secciones y descubre tu nivel.</p>
+            <div class="hero-features">
+              <div class="hero-feature">
+                <span class="hero-feature-icon">📋</span>
+                <span>14 preguntas</span>
+              </div>
+              <div class="hero-feature">
+                <span class="hero-feature-icon">⏱️</span>
+                <span>90s por pregunta</span>
+              </div>
+              <div class="hero-feature">
+                <span class="hero-feature-icon">🏆</span>
+                <span>Ranking en vivo</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary btn-hero" id="startBtn">Comenzar el reto →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screenForm">
+        <div class="card form-card">
+          <span class="eyebrow">registro inicial</span>
+          <h2>Antes de empezar</h2>
+          <p>Diligencia estos datos personales para habilitar el intento.</p>
+          <div class="field-grid">
+            <label class="field">
+              <span>1. Secretaría a la que pertenece</span>
+              <input id="secretaria" type="text" placeholder="Ej. Secretaría General" />
+            </label>
+            <label class="field">
+              <span>2. Nombres y apellidos</span>
+              <input id="nombre" type="text" placeholder="Ej. Juan David Pérez" />
+            </label>
+            <label class="field">
+              <span>3. Correo electrónico</span>
+              <input id="correo" type="email" placeholder="Ej. juan.perez@entidad.gov.co" />
+            </label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary" id="backWelcomeBtn">Volver</button>
+            <button class="btn btn-primary" id="validateBtn">Iniciar quiz</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screenQuiz">
+        <div class="card quiz-card">
+          <div class="question-meta">
+            <span class="chip" id="sectionChip">Sección</span>
+            <span class="chip" id="countChip">Pregunta 1 de 14</span>
+            <span class="chip success" id="bonusChip">+10 pts</span>
+          </div>
+          <div class="question-banner" id="questionBanner">
+            <img src="https://i.ibb.co/p60DCXLR/ZEN-CERCANO.jpg" alt="Gobernación de Cundinamarca" />
+            <div class="question-banner-overlay"></div>
+          </div>
+          <div class="streak-banner" id="streakBanner">🔥 Racha actual: 0</div>
+          <h2 class="question-title" id="questionTitle"></h2>
+          <div class="options-grid" id="optionsGrid"></div>
+          <div class="quiz-footer">
+            <p id="helperText">Selecciona una respuesta antes de continuar.</p>
+            <div class="actions compact">
+              <button class="btn btn-secondary" id="skipBtn">Saltar</button>
+              <button class="btn btn-primary" id="nextBtn" disabled>Siguiente</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screenResult">
+        <div class="card result-card">
+          <span class="eyebrow">resultado final</span>
+          <h2 id="resultTitle">¡Terminaste!</h2>
+          <p id="resultSubtitle">Tu información ya fue enviada.</p>
+          <div class="result-stats">
+            <div class="result-box">
+              <span>Puntaje</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="result-box">
+              <span>Porcentaje</span>
+              <strong id="finalPercent">0%</strong>
+            </div>
+            <div class="result-box">
+              <span>Nivel</span>
+              <strong id="finalLevel">Inicial</strong>
+            </div>
+          </div>
+          <div class="podium" id="podium"></div>
+          <div class="actions">
+            <button class="btn btn-secondary" id="restartBtn">Volver al inicio</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Section Transition Overlay -->
+  <div id="sectionOverlay" class="section-overlay">
+    <div class="section-particles"></div>
+    <div class="section-overlay-content">
+      <div class="section-trans-icon" id="sectionTransIcon">🧭</div>
+      <div class="section-trans-number" id="sectionTransNumber">Sección 1 de 4</div>
+      <h2 class="section-trans-name" id="sectionTransName">Principios del MECI</h2>
+      <div class="section-trans-dots" id="sectionTransDots"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="confetti" class="confetti-layer"></div>
+
+  <script src="./app.js"></script>
+</body>
+
+</html>

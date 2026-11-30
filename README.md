@@ -1,0 +1,33 @@
+# Quiz Zen Maestro — Fomento de la Cultura del Control 2026
+
+Segundo quiz de la estrategia *Clínica del Control y la Prevención* (Gobernación de Cundinamarca).
+Misma interfaz que el repo `QUIZZ`, pero los resultados se guardan en **Neon (Postgres)** en lugar de Apps Script.
+
+- 14 preguntas en 4 secciones (Principios del MECI, Componentes, Roles y responsabilidades, Gestión del riesgo).
+- La pregunta 14 es de relacionar (situación → tipo de riesgo) con puntaje proporcional.
+- Intento único por correo (validado antes de iniciar y con índice único en la base de datos).
+- `resultados.html`: tablero con todos los resultados.
+
+## Estructura
+
+| Archivo | Qué hace |
+|---|---|
+| `index.html`, `app.js`, `styles.css` | Quiz |
+| `resultados.html`, `resultados.js`, `resultados.css` | Tablero de resultados |
+| `api/results.js` | Función serverless: `GET` ranking, `GET ?check=correo`, `POST` guardar intento |
+| `schema.sql` | Tabla `resultados` (la API también la crea sola en el primer uso) |
+| `dev-server.js` | Servidor local para pruebas |
+
+## Probar en local
+
+1. Pega la *connection string* de Neon en `.env` (`DATABASE_URL=...`).
+2. `npm install`
+3. `npm run dev` y abre http://localhost:3000
+
+## Publicar en Vercel
+
+1. Sube el repo a GitHub e impórtalo en https://vercel.com/new (framework: *Other*, sin build command).
+2. En *Settings → Environment Variables* agrega `DATABASE_URL` con la connection string de Neon.
+3. Deploy. La API queda en `/api/results`.
+
+> Nunca subas el archivo `.env` (ya está en `.gitignore`).
