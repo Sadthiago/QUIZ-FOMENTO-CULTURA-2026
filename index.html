@@ -7,8 +7,7 @@
   <title>Quiz Zen Maestro — Fomento de la Cultura del Control 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -24,11 +23,11 @@
           <svg viewBox="0 0 32 32"><path d="M2 18h7l3-8 5 16 4-12 2 4h7" /></svg>
         </div>
         <div>
-          <span class="eyebrow">Segundo quiz · Zen Maestro</span>
+          <span class="eyebrow">Fase 3 · Fomento de la cultura</span>
           <h1>Clínica del Control y la Prevención</h1>
         </div>
       </div>
-      <p class="lead">Fomento de la cultura del control 2026 · MECI y gestión del riesgo.</p>
+      <p class="lead">Segundo quiz Zen Maestro · Oficina de Control Interno · Gobernación de Cundinamarca.</p>
 
       <dl class="sidebar-cards">
         <div class="mini-card">
@@ -55,11 +54,11 @@
         </div>
       </div>
 
-      <a class="results-link" href="./resultados.html">Ver todos los resultados →</a>
+      <a class="results-link" href="./resultados.html">Ver todos los resultados <i aria-hidden="true">→</i></a>
     </aside>
 
     <main class="main">
-      <!-- Monitor de signos vitales: el electro dibuja un latido por cada respuesta -->
+      <!-- Monitor: el electro dibuja un latido por cada respuesta -->
       <div class="topbar monitor">
         <div class="progress-group">
           <div class="progress-text-row">
@@ -85,15 +84,11 @@
 
       <section class="screen active" id="screenWelcome">
         <div class="hero-card card">
-          <svg class="hero-trace" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
-            <path
-              d="M0 50 H140 l10 -6 l10 6 H200 l8 10 l14 -56 l14 66 l10 -20 H300 q14 -16 28 0 H430 l8 10 l14 -56 l14 66 l10 -20 H600" />
-          </svg>
           <div class="hero-content">
             <span class="eyebrow">Segundo quiz Zen Maestro · Fomento de la cultura 2026</span>
-            <h2 class="hero-title">Clínica del Control<br>y la Prevención</h2>
-            <p class="hero-desc">Pon a prueba lo que sabes del Modelo Estándar de Control Interno (MECI) y la gestión del
-              riesgo. Cada respuesta deja un latido en el monitor: al final verás tu diagnóstico.</p>
+            <h2 class="hero-title">Clínica del Control y la Prevención</h2>
+            <p class="hero-desc">Ponga a prueba lo que sabe del Modelo Estándar de Control Interno (MECI) y de la gestión
+              del riesgo. Cada respuesta deja un latido en el monitor; al final verá su diagnóstico.</p>
             <ul class="hero-features">
               <li class="hero-feature"><strong>14</strong> preguntas en 4 secciones</li>
               <li class="hero-feature"><strong>90 s</strong> por pregunta</li>
@@ -103,6 +98,7 @@
               <button class="btn btn-primary btn-hero" id="startBtn">Comenzar el reto</button>
             </div>
           </div>
+          <img class="hero-zen" src="./img/zen-participa.webp" alt="Zen, la mascota de la Oficina de Control Interno, saluda" width="114" height="240" />
         </div>
       </section>
 
@@ -110,7 +106,7 @@
         <div class="card form-card">
           <span class="eyebrow">Registro</span>
           <h2>Antes de empezar</h2>
-          <p>Con estos datos guardamos tu resultado. Solo se permite un intento por correo.</p>
+          <p>Con estos datos guardamos su resultado. Solo se permite un intento por correo.</p>
           <div class="field-grid">
             <label class="field">
               <span>Secretaría o dependencia</span>
@@ -139,15 +135,11 @@
             <span class="chip" id="countChip">Pregunta 1 de 14</span>
             <span class="chip success" id="bonusChip">+10 pts</span>
           </div>
-          <div class="question-banner" id="questionBanner">
-            <img src="https://i.ibb.co/p60DCXLR/ZEN-CERCANO.jpg" alt="Gobernación de Cundinamarca" />
-            <div class="question-banner-overlay"></div>
-          </div>
           <div class="streak-banner" id="streakBanner">Racha actual: 0</div>
           <h2 class="question-title" id="questionTitle"></h2>
           <div class="options-grid" id="optionsGrid"></div>
           <div class="quiz-footer">
-            <p id="helperText" aria-live="polite">Selecciona una respuesta antes de continuar.</p>
+            <p id="helperText" aria-live="polite">Seleccione una respuesta antes de continuar.</p>
             <div class="actions compact">
               <button class="btn btn-secondary" id="skipBtn">Saltar</button>
               <button class="btn btn-primary" id="nextBtn" disabled>Siguiente</button>
@@ -158,9 +150,14 @@
 
       <section class="screen" id="screenResult">
         <div class="card result-card">
-          <span class="eyebrow">Resultado final</span>
-          <h2 id="resultTitle">¡Terminaste!</h2>
-          <p id="resultSubtitle">Tu información ya fue enviada.</p>
+          <div class="result-head">
+            <div>
+              <span class="eyebrow">Resultado final</span>
+              <h2 id="resultTitle">¡Terminó!</h2>
+              <p id="resultSubtitle">Su información ya fue enviada.</p>
+            </div>
+            <img class="result-zen" src="./img/zen-aplica.webp" alt="" width="123" height="240" />
+          </div>
           <div class="result-stats">
             <div class="result-box">
               <span>Puntaje</span>
@@ -184,16 +181,14 @@
     </main>
   </div>
 
-  <!-- Transición entre secciones -->
+  <!-- Transición entre secciones: Zen cambia de pose en cada una -->
   <div id="sectionOverlay" class="section-overlay" aria-live="polite">
     <div class="section-particles"></div>
     <div class="section-overlay-content">
+      <img class="section-zen" id="sectionZen" src="./img/zen-participa.webp" alt="" width="114" height="240" />
       <div class="section-trans-icon" id="sectionTransIcon" aria-hidden="true"></div>
       <div class="section-trans-number" id="sectionTransNumber">Sección 1 de 4</div>
       <h2 class="section-trans-name" id="sectionTransName">Principios del MECI</h2>
-      <svg class="overlay-trace" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 40 H110 l6 8 l12 -44 l12 52 l8 -16 H180 q12 -14 24 0 H300" />
-      </svg>
       <div class="section-trans-dots" id="sectionTransDots"></div>
     </div>
   </div>

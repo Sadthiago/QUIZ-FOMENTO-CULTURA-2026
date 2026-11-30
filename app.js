@@ -2,10 +2,10 @@
 const API_URL = "/api/results";
 
 const SECTIONS = [
-  { name: 'Principios del MECI', icon: '🧭', color: '#63e6b4' },
-  { name: 'Componentes del Control Interno', icon: '🏛️', color: '#6cc4f0' },
-  { name: 'Roles y Responsabilidades', icon: '👥', color: '#f0c27a' },
-  { name: 'Gestión del Riesgo', icon: '⚠️', color: '#ff8a80' }
+  { name: 'Principios del MECI', icon: '🧭', color: '#0090d0', zen: 'participa' },
+  { name: 'Componentes del Control Interno', icon: '🏛️', color: '#3366cc', zen: 'aprende' },
+  { name: 'Roles y Responsabilidades', icon: '👥', color: '#f8c000', zen: 'aplica' },
+  { name: 'Gestión del Riesgo', icon: '⚠️', color: '#c00000', zen: 'replica' }
 ];
 
 const COMPONENTES = [
@@ -294,11 +294,11 @@ async function startQuiz() {
   const nombre = $('nombre').value.trim();
   const correo = $('correo').value.trim().toLowerCase();
   if (!secretaria || !nombre || !correo) {
-    toast('Completa todos los campos (Secretaría, Nombre y Correo).');
+    toast('Complete todos los campos: secretaría, nombre y correo.');
     return;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
-    toast('Ingresa un correo electrónico válido.');
+    toast('Escriba un correo electrónico válido.');
     return;
   }
 
@@ -314,7 +314,7 @@ async function startQuiz() {
     }
   } catch (error) {
     console.error(error);
-    toast('No fue posible validar el correo. Revisa tu conexión.');
+    toast('No se pudo validar el correo. Revise su conexión e inténtelo de nuevo.');
     return;
   } finally {
     btn.disabled = false;
@@ -371,16 +371,8 @@ function displayQuestion(q) {
   $('countChip').textContent = `Pregunta ${state.currentIndex + 1} de ${state.questions.length}`;
   $('bonusChip').textContent = `+${q.valor} pts`;
 
-  // Show image banner only for first 5 questions
-  const banner = $('questionBanner');
-  if (q.id <= 5) {
-    banner.classList.add('visible');
-  } else {
-    banner.classList.remove('visible');
-  }
-
   $('questionTitle').textContent = q.pregunta;
-  $('helperText').textContent = 'Selecciona una respuesta antes de continuar.';
+  $('helperText').textContent = 'Seleccione una respuesta antes de continuar.';
   $('nextBtn').disabled = true;
   $('progressText').textContent = `Avance ${state.currentIndex + 1}/${state.questions.length}`;
   $('progressBar').style.width = `${(state.currentIndex / state.questions.length) * 100}%`;
@@ -419,7 +411,7 @@ function displayQuestion(q) {
 /* Pregunta de relacionar: cada situación se asocia a un tipo de riesgo con un selector */
 function renderMatching(q, grid) {
   state.selectedAnswer = {};
-  $('helperText').textContent = 'Relaciona cada situación con un tipo de riesgo.';
+  $('helperText').textContent = 'Relacione cada situación con un tipo de riesgo.';
   q.situaciones.forEach(([id, text], i) => {
     const row = document.createElement('label');
     row.className = 'option-card match-row option-enter';
@@ -427,7 +419,7 @@ function renderMatching(q, grid) {
     row.innerHTML = `
       <div class="option-text">${escapeHtml(text)}</div>
       <select class="match-select" data-id="${id}">
-        <option value="">Selecciona el tipo de riesgo…</option>
+        <option value="">Seleccione el tipo de riesgo…</option>
         ${q.tiposRiesgo.map(([key, label]) => `<option value="${key}">${escapeHtml(label)}</option>`).join('')}
       </select>
     `;
@@ -438,7 +430,7 @@ function renderMatching(q, grid) {
       row.classList.toggle('selected', Boolean(e.target.value));
       const done = Object.keys(state.selectedAnswer).length === q.situaciones.length;
       $('nextBtn').disabled = !done;
-      $('helperText').textContent = done ? 'Relaciones registradas. Puedes continuar.' : 'Relaciona cada situación con un tipo de riesgo.';
+      $('helperText').textContent = done ? 'Relaciones registradas. Puede continuar.' : 'Relacione cada situación con un tipo de riesgo.';
       playTone(540, 0.05, 'sine');
     });
     grid.appendChild(row);
@@ -465,6 +457,8 @@ function showSectionTransition(sectionName, callback) {
 
   // Set content
   $('sectionTransIcon').textContent = sectionData.icon;
+  // Zen cambia de pose en cada sección (poses oficiales del Plan Monitor)
+  $('sectionZen').src = `./img/zen-${sectionData.zen}.webp`;
   $('sectionTransName').textContent = sectionData.name;
   $('sectionTransNumber').textContent = `Sección ${sectionIndex + 1} de ${SECTIONS.length}`;
 
@@ -515,13 +509,13 @@ function selectAnswer(letter, button) {
   button.classList.add('selected');
   state.selectedAnswer = letter;
   $('nextBtn').disabled = false;
-  $('helperText').textContent = 'Respuesta registrada. Puedes continuar.';
+  $('helperText').textContent = 'Respuesta registrada. Puede continuar.';
   playTone(540, 0.05, 'sine');
 }
 
 function nextQuestion() {
   if (!state.selectedAnswer) {
-    toast('Selecciona una opción o usa Saltar.');
+    toast('Seleccione una opción o use Saltar.');
     return;
   }
   registerAnswer(state.selectedAnswer);
@@ -664,8 +658,9 @@ async function finishQuiz() {
   $('finalScore').textContent = state.score;
   $('finalPercent').textContent = `${percentage}%`;
   $('finalLevel').textContent = level;
-  $('resultTitle').textContent = `${state.participant.nombre}, terminaste el reto.`;
-  $('resultSubtitle').textContent = `Secretaría: ${state.participant.secretaria}. Guardando tu resultado...`;
+  $('finalLevel').dataset.level = level; // el color del diagnóstico depende del nivel
+  $('resultTitle').textContent = `${state.participant.nombre}, terminó el reto.`;
+  $('resultSubtitle').textContent = `Secretaría: ${state.participant.secretaria}. Guardando su resultado…`;
   showScreen('screenResult');
   launchConfetti(48);
   playFinishSound();
@@ -706,7 +701,7 @@ async function loadLeaderboard() {
     renderPodium(filteredRows);
   } catch (error) {
     console.error("Error cargando leaderboard:", error);
-    $('leaderboard').innerHTML = '<div class="empty-state">No se pudo cargar el ranking. Recarga la página para intentarlo de nuevo.</div>';
+    $('leaderboard').innerHTML = '<div class="empty-state">No se pudo cargar el ranking. Recargue la página para intentarlo de nuevo.</div>';
   }
 }
 
@@ -811,7 +806,7 @@ function shuffleArray(arr) {
 function launchConfetti(count) {
   const host = $('confetti');
   host.innerHTML = '';
-  const colors = ['#2e7a6a', '#63e6b4', '#c9841f', '#e5484d', '#0f2e29'];
+  const colors = ['#0090d0', '#3366cc', '#f8c000', '#c00000', '#1f3f5f'];
   for (let i = 0; i < count; i++) {
     const piece = document.createElement('span');
     piece.className = 'confetti-piece';
