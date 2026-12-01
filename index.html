@@ -91,9 +91,16 @@
               del riesgo. Cada respuesta deja un latido en el monitor; al final verá su diagnóstico.</p>
             <ul class="hero-features">
               <li class="hero-feature"><strong>14</strong> preguntas en 4 secciones</li>
+              <li class="hero-feature"><strong data-max-score>100</strong> puntos en juego</li>
               <li class="hero-feature"><strong>90 s</strong> por pregunta</li>
               <li class="hero-feature"><strong>1</strong> intento por correo</li>
             </ul>
+            <div class="rules-note">
+              <strong>⏱ Bono de rapidez para el ranking</strong>
+              <p>Cada pregunta vale 7 u 8 puntos (total 100). Además, entre menos tiempo tarde en acertar, más
+                bono suma: hasta <b>+<span data-speed-bonus>10</span> puntos</b> extra que lo suben en el top.
+                El bono solo cuenta en las respuestas correctas; saltar o fallar no da bono.</p>
+            </div>
             <div class="actions">
               <button class="btn btn-primary btn-hero" id="startBtn">Comenzar el reto</button>
             </div>
@@ -107,6 +114,8 @@
           <span class="eyebrow">Registro</span>
           <h2>Antes de empezar</h2>
           <p>Con estos datos guardamos su resultado. Solo se permite un intento por correo.</p>
+          <p class="rules-inline">⏱ Recuerde: el reloj corre desde la primera pregunta. Entre más rápido acierte, más bono de
+            rapidez suma para el ranking (hasta +<span data-speed-bonus>10</span> pts).</p>
           <div class="field-grid">
             <label class="field">
               <span>Secretaría o dependencia</span>
@@ -133,7 +142,7 @@
           <div class="question-meta">
             <span class="chip" id="sectionChip">Sección</span>
             <span class="chip" id="countChip">Pregunta 1 de 14</span>
-            <span class="chip success" id="bonusChip">+10 pts</span>
+            <span class="chip success" id="bonusChip">+7 pts</span>
           </div>
           <div class="streak-banner" id="streakBanner">Racha actual: 0</div>
           <h2 class="question-title" id="questionTitle"></h2>
@@ -161,17 +170,27 @@
           <div class="result-stats">
             <div class="result-box">
               <span>Puntaje</span>
-              <strong id="finalScore">0</strong>
+              <strong id="finalScore">0/100</strong>
             </div>
             <div class="result-box">
               <span>Porcentaje</span>
               <strong id="finalPercent">0%</strong>
+            </div>
+            <div class="result-box">
+              <span>Bono rapidez</span>
+              <strong id="finalBonus">+0</strong>
+            </div>
+            <div class="result-box ranking">
+              <span>Puntaje ranking</span>
+              <strong id="finalRanking">0</strong>
             </div>
             <div class="result-box diagnosis">
               <span>Diagnóstico</span>
               <strong id="finalLevel">Inicial</strong>
             </div>
           </div>
+          <p class="rules-inline">El ranking se ordena por <b>puntaje + bono de rapidez</b>; si hay empate, queda
+            más arriba quien terminó en menos tiempo.</p>
           <div class="podium" id="podium"></div>
           <div class="actions">
             <button class="btn btn-secondary" id="restartBtn">Volver al inicio</button>

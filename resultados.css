@@ -1083,3 +1083,10 @@ tr:nth-child(3) .rank-num {
   border-radius: 50%;
   background: var(--dot);
 }
+
+/* Nota sobre cómo se calcula el ranking */
+.table-note {
+  margin: 0 0 12px;
+  font-size: .88rem;
+  color: var(--muted);
+}

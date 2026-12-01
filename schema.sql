@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS resultados (
   score        INTEGER NOT NULL,
   percentage   INTEGER NOT NULL,
   level        TEXT NOT NULL,
+  time_bonus   INTEGER NOT NULL DEFAULT 0,  -- bono de rapidez (0–10), suma solo para el ranking
   time_spent   INTEGER NOT NULL DEFAULT 0,
   best_streak  INTEGER NOT NULL DEFAULT 0,
   answers      JSONB
@@ -16,3 +17,6 @@ CREATE TABLE IF NOT EXISTS resultados (
 
 -- Intento único por correo
 CREATE UNIQUE INDEX IF NOT EXISTS resultados_correo_unico ON resultados (lower(correo));
+
+-- Si la tabla ya existía antes del bono de rapidez:
+ALTER TABLE resultados ADD COLUMN IF NOT EXISTS time_bonus INTEGER NOT NULL DEFAULT 0;

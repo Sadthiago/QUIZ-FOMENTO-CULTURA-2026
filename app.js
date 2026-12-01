@@ -1,6 +1,19 @@
 // Los resultados se guardan en Neon (Postgres) a través de la función serverless /api/results
 const API_URL = "/api/results";
 
+/* ── Puntaje ──
+   Las 14 preguntas suman 100 puntos (12 × 7 + 2 × 8).
+   Bono de rapidez (solo para el ranking): cada punto ganado se multiplica por la fracción
+   del tiempo que le sobró en esa pregunta. Si todo es correcto y se responde al instante,
+   el bono llega a SPEED_BONUS_MAX. Saltar o fallar no da bono. */
+const MAX_SCORE = 100;
+const SPEED_BONUS_MAX = 10;
+
+function calcSpeedBonus(answers, timePerQuestion) {
+  const weighted = answers.reduce((sum, a) => sum + (a.points || 0) * Math.max(0, a.timeRemaining || 0) / timePerQuestion, 0);
+  return Math.min(SPEED_BONUS_MAX, Math.round((weighted / MAX_SCORE) * SPEED_BONUS_MAX));
+}
+
 const SECTIONS = [
   { name: 'Principios del MECI', icon: '🧭', color: '#0090d0', zen: 'participa' },
   { name: 'Componentes del Control Interno', icon: '🏛️', color: '#3366cc', zen: 'aprende' },
@@ -28,8 +41,8 @@ const QUESTIONS = [
       ['C', 'Autogestión, autocontrol y autoevaluación.'],
       ['D', 'Autocontrol, autorregulación y autogestión.']
     ],
-    correcta: 'C',
-    valor: 10
+    correcta: 'C', // Respuesta según el Word oficial del quiz
+    valor: 7
   },
   {
     id: 2,
@@ -42,7 +55,7 @@ const QUESTIONS = [
       ['D', 'Autocontrol.']
     ],
     correcta: 'C',
-    valor: 10
+    valor: 7
   },
 
   // Sección 2: Componentes del Control Interno
@@ -57,7 +70,7 @@ const QUESTIONS = [
       ['D', 'Ambiente de control, Evaluación de riesgos, Actividades de control, Información y comunicación, y Supervisión y monitoreo.']
     ],
     correcta: 'D',
-    valor: 10
+    valor: 7
   },
   {
     id: 4,
@@ -65,7 +78,7 @@ const QUESTIONS = [
     pregunta: 'El conjunto de normas, valores éticos, estructuras y políticas que establecen la base del sistema de control interno corresponde al componente de:',
     opciones: COMPONENTES,
     correcta: 'A',
-    valor: 10
+    valor: 7
   },
   {
     id: 5,
@@ -73,7 +86,7 @@ const QUESTIONS = [
     pregunta: 'Cuando los funcionarios y contratistas de las dependencias de la Gobernación participamos en la identificación y análisis de los factores o eventos (internos o externos) que puedan afectar el cumplimiento de los objetivos institucionales, estamos aplicando el componente de:',
     opciones: COMPONENTES,
     correcta: 'B',
-    valor: 10
+    valor: 7
   },
   {
     id: 6,
@@ -81,7 +94,7 @@ const QUESTIONS = [
     pregunta: 'El conjunto de políticas, procedimientos y mecanismos operativos diseñados para mitigar los riesgos y asegurar que las directrices de la alta dirección se cumplan, corresponde al componente de:',
     opciones: COMPONENTES,
     correcta: 'C',
-    valor: 10
+    valor: 7
   },
   {
     id: 7,
@@ -89,7 +102,7 @@ const QUESTIONS = [
     pregunta: 'Todas las dependencias debemos garantizar que los datos relevantes se capturen, procesen y transmitan de manera oportuna y clara, tanto al interior de la Gobernación como hacia los grupos de interés. Este componente se relaciona con:',
     opciones: COMPONENTES,
     correcta: 'D',
-    valor: 10
+    valor: 7
   },
   {
     id: 8,
@@ -97,7 +110,7 @@ const QUESTIONS = [
     pregunta: 'El componente del sistema de control interno para adelantar evaluaciones continuas e independientes (a través de auditorías) para asegurar que el sistema de control interno funciona adecuadamente y lograr la mejora continua, está relacionado con:',
     opciones: COMPONENTES,
     correcta: 'E',
-    valor: 10
+    valor: 7
   },
 
   // Sección 3: Roles y Responsabilidades
@@ -112,7 +125,7 @@ const QUESTIONS = [
       ['D', 'La Oficina de Control Interno.']
     ],
     correcta: 'B',
-    valor: 10
+    valor: 7
   },
   {
     id: 10,
@@ -125,7 +138,7 @@ const QUESTIONS = [
       ['D', 'Ambiente de control, Evaluación de riesgos, Actividades de control, Información y comunicación, y Supervisión y monitoreo.']
     ],
     correcta: 'B',
-    valor: 10
+    valor: 8 // pregunta más extensa (cinco roles)
   },
   {
     id: 11,
@@ -138,7 +151,7 @@ const QUESTIONS = [
       ['D', 'Relación con entes externos de control.']
     ],
     correcta: 'D',
-    valor: 10
+    valor: 7
   },
 
   // Sección 4: Gestión del Riesgo
@@ -154,7 +167,7 @@ const QUESTIONS = [
     ],
     correcta: 'C',
     fixedOrder: true, // "A y B son ciertas" depende del orden de las opciones
-    valor: 10
+    valor: 7
   },
   {
     id: 13,
@@ -167,7 +180,7 @@ const QUESTIONS = [
       ['D', 'Un suceso desafortunado.']
     ],
     correcta: 'B',
-    valor: 10
+    valor: 7
   },
   {
     id: 14,
@@ -186,7 +199,7 @@ const QUESTIONS = [
       ['S3', 'Un evento que causa daño a los recursos públicos, sanciones o desviaciones financieras debido al incumplimiento o la mala gestión de las obligaciones tributarias.', 'B'],
       ['S4', 'La probabilidad de que un servidor público sufra un daño, lesión o enfermedad laboral como consecuencia de la exposición a un peligro en su entorno laboral.', 'C']
     ],
-    valor: 10 // puntaje proporcional a las relaciones correctas (redondeado a entero)
+    valor: 8 // 2 pts por cada relación correcta
   }
 ];
 
@@ -274,6 +287,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('restartBtn').addEventListener('click', resetExperience);
   $('statQuestions').textContent = QUESTIONS.length;
   $('statTime').textContent = `${state.timePerQuestion} s`;
+  document.querySelectorAll('[data-max-score]').forEach(el => { el.textContent = MAX_SCORE; });
+  document.querySelectorAll('[data-speed-bonus]').forEach(el => { el.textContent = SPEED_BONUS_MAX; });
   $('timerText').textContent = state.timePerQuestion;
 
   // Theme toggle
@@ -372,7 +387,7 @@ function displayQuestion(q) {
   $('bonusChip').textContent = `+${q.valor} pts`;
 
   $('questionTitle').textContent = q.pregunta;
-  $('helperText').textContent = 'Seleccione una respuesta antes de continuar.';
+  $('helperText').textContent = 'Seleccione una respuesta antes de continuar. Entre más rápido acierte, más bono para el ranking.';
   $('nextBtn').disabled = true;
   $('progressText').textContent = `Avance ${state.currentIndex + 1}/${state.questions.length}`;
   $('progressBar').style.width = `${(state.currentIndex / state.questions.length) * 100}%`;
@@ -640,8 +655,9 @@ async function finishQuiz() {
   $('progressBar').style.width = '100%';
   $('progressText').textContent = 'Completado';
 
-  const maxScore = QUESTIONS.reduce((sum, q) => sum + q.valor, 0);
+  const maxScore = QUESTIONS.reduce((sum, q) => sum + q.valor, 0); // = MAX_SCORE
   const percentage = Math.round((state.score / maxScore) * 100);
+  const timeBonus = calcSpeedBonus(state.answers, state.timePerQuestion);
   const level = percentage >= 85 ? 'Fortalecido' : percentage >= 60 ? 'En desarrollo' : 'Inicial';
   const payload = {
     secretaria: state.participant.secretaria,
@@ -650,13 +666,16 @@ async function finishQuiz() {
     score: state.score,
     percentage,
     level,
+    timeBonus,
     timeSpent: Math.round((Date.now() - state.startAt) / 1000),
     bestStreak: state.bestStreak,
     answers: state.answers
   };
 
-  $('finalScore').textContent = state.score;
+  $('finalScore').textContent = `${state.score}/${maxScore}`;
   $('finalPercent').textContent = `${percentage}%`;
+  $('finalBonus').textContent = `+${timeBonus}`;
+  $('finalRanking').textContent = state.score + timeBonus;
   $('finalLevel').textContent = level;
   $('finalLevel').dataset.level = level; // el color del diagnóstico depende del nivel
   $('resultTitle').textContent = `${state.participant.nombre}, terminó el reto.`;
@@ -737,6 +756,11 @@ function maskName(name) {
   return `${firstName} ${lastInitial}`;
 }
 
+/* Puntaje del ranking = puntaje del quiz (máx. 100) + bono de rapidez */
+function rankingPoints(item) {
+  return Number(item.score || 0) + Number(item.timeBonus || 0);
+}
+
 function renderLeaderboard(items) {
   const box = $('leaderboard');
   if (!items.length) {
@@ -748,9 +772,9 @@ function renderLeaderboard(items) {
       <div class="leader-rank">${index + 1}</div>
       <div>
         <div class="leader-name">${escapeHtml(item.nombre || 'Participante')}</div>
-        <div class="leader-meta">${escapeHtml(item.secretaria || '')} · ${escapeHtml(item.level || '')}</div>
+        <div class="leader-meta">${escapeHtml(item.secretaria || '')} · ${Number(item.score || 0)} + ${Number(item.timeBonus || 0)} rapidez</div>
       </div>
-      <div class="leader-score">${Number(item.score || 0)} pts</div>
+      <div class="leader-score">${rankingPoints(item)} pts</div>
     </div>
   `).join('');
 }
@@ -769,7 +793,7 @@ function renderPodium(items) {
       <div class="podium-medal">${medals[index]}</div>
       <strong>${escapeHtml(item.nombre || 'Participante')}</strong>
       <p>${escapeHtml(item.secretaria || '')}</p>
-      <div class="leader-score" style="margin-top:10px">${Number(item.score || 0)} pts</div>
+      <div class="leader-score" style="margin-top:10px">${rankingPoints(item)} pts</div>
     </div>
   ` : `<div class="podium-card ${classes[index]}"><div class="podium-medal">${medals[index]}</div><p>Sin dato</p></div>`).join('');
 }

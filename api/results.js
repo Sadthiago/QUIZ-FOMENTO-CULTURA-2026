@@ -1,5 +1,5 @@
 // API de resultados del quiz — reemplaza a Apps Script usando Neon (Postgres serverless).
-// GET  /api/results            -> { ok, leaderboard: [...] } ordenado por puntaje y tiempo
+// GET  /api/results            -> { ok, leaderboard: [...] } ordenado por puntaje + bono de rapidez, luego tiempo
 // GET  /api/results?check=mail -> { ok, exists }  (para validar intento único antes de iniciar)
 // POST /api/results            -> guarda un intento { secretaria, nombre, correo, score, ... }
 import { neon } from '@neondatabase/serverless';
@@ -25,6 +25,8 @@ function ensureSchema() {
         answers      JSONB
       )`;
       await sql`CREATE UNIQUE INDEX IF NOT EXISTS resultados_correo_unico ON resultados (lower(correo))`;
+      // Bono de rapidez (0–10) que suma al puntaje solo para el ranking
+      await sql`ALTER TABLE resultados ADD COLUMN IF NOT EXISTS time_bonus INTEGER NOT NULL DEFAULT 0`;
     })().catch((e) => { schemaReady = null; throw e; });
   }
   return schemaReady;
@@ -63,9 +65,10 @@ export default async function handler(req, res) {
       // Nunca se expone el correo ni las respuestas detalladas en el listado público.
       const rows = await sql`
         SELECT secretaria, nombre, score, percentage, level,
+               time_bonus AS "timeBonus", score + time_bonus AS "rankingScore",
                time_spent AS "timeSpent", best_streak AS "bestStreak", created_at AS "fecha"
         FROM resultados
-        ORDER BY score DESC, time_spent ASC, created_at ASC`;
+        ORDER BY score + time_bonus DESC, time_spent ASC, created_at ASC`;
       return send(res, 200, { ok: true, leaderboard: rows });
     }
 
@@ -79,9 +82,10 @@ export default async function handler(req, res) {
       const answers = Array.isArray(b.answers) ? b.answers.slice(0, 50) : [];
       try {
         await sql`
-          INSERT INTO resultados (secretaria, nombre, correo, score, percentage, level, time_spent, best_streak, answers)
-          VALUES (${secretaria}, ${nombre}, ${correo}, ${int(b.score, 0, 1000)}, ${int(b.percentage, 0, 100)},
-                  ${level}, ${int(b.timeSpent, 0, 86400)}, ${int(b.bestStreak, 0, 100)}, ${JSON.stringify(answers)}::jsonb)`;
+          INSERT INTO resultados (secretaria, nombre, correo, score, percentage, level, time_bonus, time_spent, best_streak, answers)
+          VALUES (${secretaria}, ${nombre}, ${correo}, ${int(b.score, 0, 100)}, ${int(b.percentage, 0, 100)},
+                  ${level}, ${int(b.timeBonus, 0, 10)}, ${int(b.timeSpent, 0, 86400)}, ${int(b.bestStreak, 0, 100)},
+                  ${JSON.stringify(answers)}::jsonb)`;
       } catch (e) {
         if (e.code === '23505') return send(res, 409, { ok: false, message: 'Este correo ya registró un intento.' });
         throw e;

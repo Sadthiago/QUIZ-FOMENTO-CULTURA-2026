@@ -105,14 +105,14 @@ function normalizeSecretaria(raw) {
 const state = {
   allData: [],
   filtered: [],
-  sortKey: 'score',
+  sortKey: 'rankingScore',
   sortAsc: false,
   filters: {
     search: '',
     secretaria: '',
     level: '',
     scoreMin: 0,
-    scoreMax: 140
+    scoreMax: 100
   }
 };
 
@@ -154,7 +154,7 @@ async function loadData() {
   $('loadingIndicator').style.display = 'block';
 
   try {
-    // La API (Neon) devuelve todos los resultados ordenados por puntaje
+    // La API (Neon) devuelve los resultados ordenados por puntaje + bono de rapidez (empate: menor tiempo)
     const response = await fetch(API_URL);
     const data = await response.json();
     const leaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
@@ -167,6 +167,8 @@ async function loadData() {
         secretaria: normalizeSecretaria(rawSecretaria),
         secretariaOriginal: rawSecretaria,
         score: Number(item.score || 0),
+        timeBonus: Number(item.timeBonus || 0),
+        rankingScore: Number(item.score || 0) + Number(item.timeBonus || 0),
         percentage: Number(item.percentage || 0),
         level: item.level || 'Inicial',
         timeSpent: Number(item.timeSpent || 0),
@@ -186,7 +188,7 @@ async function loadData() {
     console.error('Error loading data:', error);
     $('loadingIndicator').style.display = 'none';
     $('tableBody').innerHTML = `
-      <tr><td colspan="8">
+      <tr><td colspan="10">
         <div class="empty-state">
           <span class="empty-icon">⚠️</span>
           Error al cargar datos desde la API: ${error.message}
@@ -236,7 +238,7 @@ function onFilterChange() {
   const minVal = parseInt($('filterScoreMin').value);
   const maxVal = parseInt($('filterScoreMax').value);
   state.filters.scoreMin = isNaN(minVal) ? 0 : minVal;
-  state.filters.scoreMax = isNaN(maxVal) ? 140 : maxVal;
+  state.filters.scoreMax = isNaN(maxVal) ? 100 : maxVal;
 
   applyFilters();
 }
@@ -262,7 +264,7 @@ function applyFilters() {
 }
 
 function clearFilters() {
-  state.filters = { search: '', secretaria: '', level: '', scoreMin: 0, scoreMax: 140 };
+  state.filters = { search: '', secretaria: '', level: '', scoreMin: 0, scoreMax: 100 };
   $('filterSearch').value = '';
   $('filterSecretaria').value = '';
   $('filterScoreMin').value = '';
@@ -289,8 +291,8 @@ function renderActiveFilters() {
     document.querySelectorAll('.level-chip').forEach(c => c.classList.remove('active'));
     applyFilters();
   });
-  if (scoreMin > 0 || scoreMax < 140) addFilterTag(container, `Puntaje: ${scoreMin}–${scoreMax}`, () => {
-    state.filters.scoreMin = 0; state.filters.scoreMax = 140;
+  if (scoreMin > 0 || scoreMax < 100) addFilterTag(container, `Puntaje: ${scoreMin}–${scoreMax}`, () => {
+    state.filters.scoreMin = 0; state.filters.scoreMax = 100;
     $('filterScoreMin').value = ''; $('filterScoreMax').value = ''; applyFilters();
   });
 }
@@ -311,7 +313,7 @@ function sortData() {
     if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
     if (va < vb) return sortAsc ? -1 : 1;
     if (va > vb) return sortAsc ? 1 : -1;
-    return 0;
+    return a.timeSpent - b.timeSpent; // empate: menos tiempo primero
   });
 }
 
@@ -384,7 +386,7 @@ function renderTable() {
 
   if (!data.length) {
     tbody.innerHTML = `
-      <tr><td colspan="8">
+      <tr><td colspan="10">
         <div class="empty-state">
           <span class="empty-icon">🔍</span>
           No se encontraron resultados con los filtros aplicados.
@@ -402,7 +404,9 @@ function renderTable() {
         <td><span class="rank-num">${i + 1}</span></td>
         <td><strong>${escapeHtml(item.nombre)}</strong></td>
         <td>${escapeHtml(item.secretaria)}</td>
-        <td class="score-cell">${item.score}</td>
+        <td class="score-cell">${item.rankingScore}</td>
+        <td>${item.score}</td>
+        <td>+${item.timeBonus}</td>
         <td>${item.percentage}%</td>
         <td><span class="level-badge ${levelClass}">${escapeHtml(item.level)}</span></td>
         <td>${time}</td>
@@ -499,9 +503,9 @@ function exportCsv() {
   const data = state.filtered;
   if (!data.length) { toast('No hay datos para exportar'); return; }
 
-  const headers = ['#', 'Nombre', 'Secretaría', 'Puntaje', 'Porcentaje', 'Nivel', 'Tiempo (s)', 'Mejor Racha'];
+  const headers = ['#', 'Nombre', 'Secretaría', 'Puntaje ranking', 'Puntaje (/100)', 'Bono rapidez', 'Porcentaje', 'Nivel', 'Tiempo (s)', 'Mejor Racha'];
   const rows = data.map((d, i) => [
-    i + 1, d.nombre, d.secretaria, d.score, d.percentage + '%', d.level, d.timeSpent, d.bestStreak
+    i + 1, d.nombre, d.secretaria, d.rankingScore, d.score, d.timeBonus, d.percentage + '%', d.level, d.timeSpent, d.bestStreak
   ]);
 
   const csv = [headers, ...rows].map(r =>

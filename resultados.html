@@ -80,9 +80,9 @@
         <div class="filter-group">
           <label>Rango de puntaje</label>
           <div class="score-range-row">
-            <input type="number" id="filterScoreMin" placeholder="0" min="0" max="140" />
+            <input type="number" id="filterScoreMin" placeholder="0" min="0" max="100" />
             <span>—</span>
-            <input type="number" id="filterScoreMax" placeholder="140" min="0" max="140" />
+            <input type="number" id="filterScoreMax" placeholder="100" min="0" max="100" />
           </div>
         </div>
       </div>
@@ -127,6 +127,8 @@
         <span class="result-count" id="resultCount">0 resultados</span>
       </div>
 
+      <p class="table-note">Ranking = puntaje del quiz (máx. 100) + bono de rapidez (máx. +10). A igual ranking, queda arriba quien terminó en menos tiempo.</p>
+
       <div class="loading-spinner" id="loadingIndicator"></div>
 
       <div class="table-scroll">
@@ -136,7 +138,9 @@
               <th data-sort="rank"># <span class="sort-indicator">↕</span></th>
               <th data-sort="nombre">Nombre <span class="sort-indicator">↕</span></th>
               <th data-sort="secretaria">Secretaría <span class="sort-indicator">↕</span></th>
-              <th data-sort="score" class="sorted">Puntaje <span class="sort-indicator">↓</span></th>
+              <th data-sort="rankingScore" class="sorted" title="Puntaje + bono de rapidez">Ranking <span class="sort-indicator">↓</span></th>
+              <th data-sort="score" title="Puntaje del quiz sobre 100">Puntaje <span class="sort-indicator">↕</span></th>
+              <th data-sort="timeBonus" title="Bono por responder rápido (máx. 10)">Bono ⏱ <span class="sort-indicator">↕</span></th>
               <th data-sort="percentage">% <span class="sort-indicator">↕</span></th>
               <th data-sort="level">Nivel <span class="sort-indicator">↕</span></th>
               <th data-sort="timeSpent">Tiempo <span class="sort-indicator">↕</span></th>
