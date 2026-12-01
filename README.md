@@ -18,6 +18,7 @@ Misma interfaz que el repo `QUIZZ`, pero los resultados se guardan en **Neon (Po
 |---|---|
 | `index.html`, `app.js`, `styles.css` | Quiz |
 | `resultados.html`, `resultados.js`, `resultados.css` | Tablero de resultados |
+| `secretarias.js` | Lista oficial de secretarías y dependencias (buscador del registro y agrupación en el tablero) |
 | `api/results.js` | Función serverless: `GET` ranking, `GET ?check=correo`, `POST` guardar intento |
 | `schema.sql` | Tabla `resultados` (la API también la crea sola en el primer uso) |
 | `sql/recalificar-intentos.sql` | Recalifica en Neon los intentos ya guardados con las reglas actuales (pregunta 1 = D, escala de 100, bono de rapidez). Incluye respaldo y vista previa |

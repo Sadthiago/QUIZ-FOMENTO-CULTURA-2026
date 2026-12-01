@@ -203,61 +203,7 @@ const QUESTIONS = [
   }
 ];
 
-/* ── Normalización de Secretarías ── */
-const SECRETARIA_ALIASES = [
-  { keywords: ['uaegrd'], canonical: 'UAEGRD' },
-  { keywords: ['uaegrc'], canonical: 'UAEGRD' },
-  { keywords: ['gestion', 'riesgo'], canonical: 'UAEGRD' },
-  { keywords: ['hacienda'], canonical: 'Secretaría de Hacienda' },
-  { keywords: ['gobierno'], canonical: 'Secretaría de Gobierno' },
-  { keywords: ['salud'], canonical: 'Secretaría de Salud' },
-  { keywords: ['educacion'], canonical: 'Secretaría de Educación' },
-  { keywords: ['planeacion'], canonical: 'Secretaría de Planeación' },
-  { keywords: ['infraestructura'], canonical: 'Secretaría de Infraestructura' },
-  { keywords: ['desarrollo', 'social'], canonical: 'Secretaría de Desarrollo Social' },
-  { keywords: ['desarrollo', 'economico'], canonical: 'Secretaría de Desarrollo Económico' },
-  { keywords: ['ambiente'], canonical: 'Secretaría de Ambiente' },
-  { keywords: ['medio', 'ambiente'], canonical: 'Secretaría de Medio Ambiente' },
-  { keywords: ['cultura'], canonical: 'Secretaría de Cultura' },
-  { keywords: ['deporte'], canonical: 'Secretaría del Deporte' },
-  { keywords: ['juridica'], canonical: 'Secretaría Jurídica' },
-  { keywords: ['administrativa'], canonical: 'Secretaría Administrativa' },
-  { keywords: ['general'], canonical: 'Secretaría General' },
-  { keywords: ['tic'], canonical: 'Secretaría TIC' },
-  { keywords: ['tecnologia'], canonical: 'Secretaría TIC' },
-  { keywords: ['mujer'], canonical: 'Secretaría de la Mujer' },
-  { keywords: ['movilidad'], canonical: 'Secretaría de Movilidad' },
-  { keywords: ['vivienda'], canonical: 'Secretaría de Vivienda' },
-  { keywords: ['seguridad'], canonical: 'Secretaría de Seguridad' },
-  { keywords: ['transparencia'], canonical: 'Secretaría de Transparencia' },
-  { keywords: ['interior'], canonical: 'Secretaría del Interior' },
-  { keywords: ['agricultura'], canonical: 'Secretaría de Agricultura' },
-  { keywords: ['turismo'], canonical: 'Secretaría de Turismo' },
-  { keywords: ['participacion'], canonical: 'Secretaría de Participación' },
-  { keywords: ['control', 'interno'], canonical: 'Oficina de Control Interno' },
-  { keywords: ['contraloria'], canonical: 'Contraloría' },
-  { keywords: ['personeria'], canonical: 'Personería' },
-];
-
-function stripDiacritics(str) {
-  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
-
-function normalizeSecretaria(raw) {
-  try {
-    const val = String(raw || '').trim();
-    if (!val) return 'Sin dato';
-    const cleaned = stripDiacritics(val.replace(/\s+/g, ' '));
-    for (const alias of SECRETARIA_ALIASES) {
-      if (alias.keywords.every(kw => cleaned.includes(kw))) {
-        return alias.canonical;
-      }
-    }
-    return val.replace(/\s+/g, ' ').replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
-  } catch (e) {
-    return String(raw || 'Sin dato');
-  }
-}
+/* La lista de secretarías y normalizeSecretaria() están en secretarias.js */
 
 const state = {
   participant: null,
@@ -282,6 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('startBtn').addEventListener('click', () => showScreen('screenForm'));
   $('backWelcomeBtn').addEventListener('click', () => showScreen('screenWelcome'));
   $('validateBtn').addEventListener('click', startQuiz);
+  initSecretariaCombo();
   $('nextBtn').addEventListener('click', nextQuestion);
   $('skipBtn').addEventListener('click', skipQuestion);
   $('restartBtn').addEventListener('click', resetExperience);
@@ -299,17 +246,118 @@ document.addEventListener('DOMContentLoaded', () => {
   loadLeaderboard();
 });
 
+/* ── Secretaría: lista con buscador ──
+   Al escribir se filtran las dependencias (sin importar tildes ni mayúsculas).
+   Flechas ↑ ↓ para moverse, Enter para elegir, Esc para cerrar. */
+function initSecretariaCombo() {
+  const input = $('secretaria');
+  const list = $('secretariaList');
+  const toggle = $('secretariaToggle');
+  let matches = [];
+  let active = -1;
+
+  const isOpen = () => !list.hidden;
+
+  function open() {
+    render();
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function close() {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    active = -1;
+  }
+
+  function render() {
+    // Si ya eligió una opción, al abrir de nuevo se muestran todas
+    const query = SECRETARIAS.includes(input.value) ? '' : input.value;
+    matches = searchSecretarias(query);
+    active = Math.min(active, matches.length - 1);
+    if (!matches.length) {
+      list.innerHTML = '<li class="combo-empty" role="presentation">No hay coincidencias. Revise lo que escribió.</li>';
+      return;
+    }
+    list.innerHTML = matches.map((name, i) => `
+      <li role="option" id="secOpt${i}" class="combo-option${i === active ? ' active' : ''}"
+        aria-selected="${i === active}" data-index="${i}">${escapeHtml(name)}</li>`).join('');
+    if (active >= 0) {
+      input.setAttribute('aria-activedescendant', `secOpt${active}`);
+      list.children[active]?.scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function choose(index) {
+    if (!matches[index]) return;
+    input.value = matches[index];
+    input.classList.remove('invalid');
+    close();
+  }
+
+  input.addEventListener('focus', open);
+  input.addEventListener('click', () => { if (!isOpen()) open(); });
+  input.addEventListener('input', () => { active = 0; open(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen()) open();
+      if (!matches.length) return;
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      active = (active + step + matches.length) % matches.length;
+      render();
+    } else if (e.key === 'Enter') {
+      if (isOpen() && matches.length) {
+        e.preventDefault();
+        choose(active >= 0 ? active : 0);
+      }
+    } else if (e.key === 'Escape') {
+      close();
+    } else if (e.key === 'Tab' && isOpen() && input.value.trim() && matches.length === 1) {
+      choose(0); // con una sola coincidencia, Tab la elige
+    }
+  });
+  input.addEventListener('blur', () => {
+    // Solo vale una dependencia elegida de la lista (coincidencia total)
+    input.classList.toggle('invalid', Boolean(input.value.trim()) && !SECRETARIAS.includes(input.value));
+    setTimeout(close, 120);
+  });
+
+  // mousedown evita que el campo pierda el foco antes de elegir
+  list.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    const li = e.target.closest('[data-index]');
+    if (li) choose(Number(li.dataset.index));
+  });
+  toggle.addEventListener('mousedown', (e) => e.preventDefault());
+  toggle.addEventListener('click', () => {
+    if (isOpen()) { close(); return; }
+    input.focus();
+    open();
+  });
+}
+
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   $(id).classList.add('active');
 }
 
 async function startQuiz() {
-  const secretaria = $('secretaria').value.trim();
+  // Solo se acepta una dependencia elegida tal cual de la lista oficial
+  const secretaria = SECRETARIAS.includes($('secretaria').value) ? $('secretaria').value : null;
   const nombre = $('nombre').value.trim();
   const correo = $('correo').value.trim().toLowerCase();
-  if (!secretaria || !nombre || !correo) {
+  if (!$('secretaria').value.trim() || !nombre || !correo) {
     toast('Complete todos los campos: secretaría, nombre y correo.');
+    return;
+  }
+  if (!secretaria) {
+    toast('Seleccione su secretaría o dependencia de la lista. Solo se aceptan las opciones de la lista.');
+    $('secretaria').classList.add('invalid');
+    $('secretaria').focus();
     return;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {

@@ -117,10 +117,18 @@
           <p class="rules-inline">⏱ Recuerde: el reloj corre desde la primera pregunta. Entre más rápido acierte, más bono de
             rapidez suma para el ranking (hasta +<span data-speed-bonus>10</span> pts).</p>
           <div class="field-grid">
-            <label class="field">
-              <span>Secretaría o dependencia</span>
-              <input id="secretaria" type="text" autocomplete="organization" placeholder="Ej. Secretaría General" />
-            </label>
+            <div class="field">
+              <label for="secretaria">Secretaría o dependencia</label>
+              <!-- Lista con buscador: escriba para filtrar y elija una opción -->
+              <div class="combo" id="secretariaCombo">
+                <input id="secretaria" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                  aria-autocomplete="list" aria-expanded="false" aria-controls="secretariaList"
+                  placeholder="Escriba para buscar o despliegue la lista" />
+                <button type="button" class="combo-toggle" id="secretariaToggle" tabindex="-1"
+                  aria-label="Ver todas las dependencias">▾</button>
+                <ul class="combo-list" id="secretariaList" role="listbox" aria-label="Secretarías y dependencias" hidden></ul>
+              </div>
+            </div>
             <label class="field">
               <span>Nombres y apellidos</span>
               <input id="nombre" type="text" autocomplete="name" placeholder="Ej. Juan David Pérez" />
@@ -215,6 +223,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="confetti" class="confetti-layer"></div>
 
+  <script type="module" src="./secretarias.js"></script>
   <script src="./app.js"></script>
 </body>
 

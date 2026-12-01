@@ -3,6 +3,7 @@
 // GET  /api/results?check=mail -> { ok, exists }  (para validar intento único antes de iniciar)
 // POST /api/results            -> guarda un intento { secretaria, nombre, correo, score, ... }
 import { neon } from '@neondatabase/serverless';
+import { SECRETARIAS } from '../secretarias.js';
 
 const sql = neon(process.env.DATABASE_URL);
 
@@ -77,6 +78,9 @@ export default async function handler(req, res) {
       const secretaria = clean(b.secretaria), nombre = clean(b.nombre), correo = clean(b.correo).toLowerCase();
       if (!secretaria || !nombre || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
         return send(res, 400, { ok: false, message: 'Datos incompletos o correo inválido.' });
+      }
+      if (!SECRETARIAS.includes(secretaria)) {
+        return send(res, 400, { ok: false, message: 'Seleccione una secretaría o dependencia de la lista.' });
       }
       const level = ['Fortalecido', 'En desarrollo', 'Inicial'].includes(b.level) ? b.level : 'Inicial';
       const answers = Array.isArray(b.answers) ? b.answers.slice(0, 50) : [];
