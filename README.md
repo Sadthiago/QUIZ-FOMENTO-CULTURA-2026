@@ -1,6 +1,6 @@
-# Quiz Zen Maestro — Fomento de la Cultura del Control 2026
+# Fase 4 · La ruleta del control — Quiz Zen Maestro 2026
 
-Segundo quiz de la estrategia *Clínica del Control y la Prevención* (Gobernación de Cundinamarca).
+Quiz de la Fase 4 de la estrategia de fomento de la cultura del control (Gobernación de Cundinamarca).
 Misma interfaz que el repo `QUIZZ`, pero los resultados se guardan en **Neon (Postgres)** en lugar de Apps Script.
 
 - 14 preguntas en 4 secciones (Principios del MECI, Componentes, Roles y responsabilidades, Gestión del riesgo).

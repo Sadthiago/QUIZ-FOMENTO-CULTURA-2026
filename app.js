@@ -41,7 +41,7 @@ const QUESTIONS = [
       ['C', 'Autogestión, autocontrol y autoevaluación.'],
       ['D', 'Autocontrol, autorregulación y autogestión.']
     ],
-    correcta: 'C', // Respuesta según el Word oficial del quiz
+    correcta: 'D', // Principios del MECI: autocontrol, autorregulación y autogestión
     valor: 7
   },
   {
