@@ -934,7 +934,8 @@ function escapeHtml(value) {
 /* ── Theme Toggle ──────────────────────────────────── */
 /* ── Theme Toggle ──────────────────────────────────── */
 function initTheme() {
-  const saved = localStorage.getItem('quiz-theme') || 'light';
+  let saved = 'light';
+  try { saved = localStorage.getItem('quiz-theme') || 'light'; } catch (e) { /* almacenamiento bloqueado (iframe de terceros) */ }
   applyTheme(saved);
 }
 
@@ -949,7 +950,7 @@ function applyTheme(theme) {
   const html = document.documentElement;
   const validTheme = theme === 'dark' ? 'dark' : 'light';
   html.setAttribute('data-theme', validTheme);
-  localStorage.setItem('quiz-theme', validTheme);
+  try { localStorage.setItem('quiz-theme', validTheme); } catch (e) { /* almacenamiento bloqueado (iframe de terceros) */ }
 
   const btn = $('themeToggle');
   if (btn) {

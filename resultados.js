@@ -433,7 +433,8 @@ function exportCsv() {
 
 /* ── Theme ───────────────────────────────────────── */
 function initTheme() {
-  const saved = localStorage.getItem('quiz-theme') || 'light';
+  let saved = 'light';
+  try { saved = localStorage.getItem('quiz-theme') || 'light'; } catch (e) { /* almacenamiento bloqueado (iframe de terceros) */ }
   applyTheme(saved);
 }
 
@@ -445,7 +446,7 @@ function toggleTheme() {
 function applyTheme(theme) {
   const valid = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', valid);
-  localStorage.setItem('quiz-theme', valid);
+  try { localStorage.setItem('quiz-theme', valid); } catch (e) { /* almacenamiento bloqueado (iframe de terceros) */ }
   const btn = $('themeToggle');
   if (btn) btn.textContent = valid === 'light' ? '☀️' : '🌙';
 }
