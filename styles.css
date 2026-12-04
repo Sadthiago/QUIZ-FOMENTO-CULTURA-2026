@@ -1314,7 +1314,7 @@ h3 {
 
 @keyframes fall {
   to {
-    transform: translateY(105vh) rotate(540deg);
+    transform: translateY(var(--fall-distance, 105vh)) rotate(540deg);
     opacity: .9;
   }
 }
@@ -1445,4 +1445,43 @@ h3 {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* ── Modo incrustado (iframe en HCL DX) ─────────────────────────
+   El iframe crece al alto del contenido y solo se desplaza el portal.
+   El portal envía qué franja del iframe está visible (--vis-top / --vis-h)
+   para que los elementos fijos aparezcan en pantalla y no al final del contenido. */
+html.embedded,
+html.embedded body {
+  overflow: hidden;
+}
+
+html.embedded body,
+html.embedded .app-shell {
+  min-height: 0;
+}
+
+html.embedded .sidebar {
+  position: static;
+}
+
+html.embedded .theme-toggle {
+  top: calc(var(--vis-top, 0px) + var(--vis-h, 100vh) - 64px);
+  bottom: auto;
+}
+
+html.embedded .toast {
+  top: calc(var(--vis-top, 0px) + var(--vis-h, 100vh) - 72px);
+  bottom: auto;
+}
+
+html.embedded .section-overlay,
+html.embedded .confetti-layer {
+  top: var(--vis-top, 0px);
+  bottom: auto;
+  height: var(--vis-h, 100vh);
+}
+
+html.embedded {
+  --fall-distance: calc(var(--vis-h, 100vh) * 1.05);
 }

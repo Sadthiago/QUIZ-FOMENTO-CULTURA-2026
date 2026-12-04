@@ -1,4 +1,42 @@
 // Los resultados se guardan en Neon (Postgres) a través de la función serverless /api/results
+
+/* ── Modo incrustado (iframe en HCL DX) ──
+   Si el quiz está dentro de un iframe, avisa su alto al portal para que el iframe crezca
+   y solo quede la barra de desplazamiento del portal. El portal responde con la franja
+   visible del iframe, que se usa para ubicar los elementos fijos (tema, avisos, transiciones). */
+const IS_EMBEDDED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+function embedPost(msg) {
+  if (IS_EMBEDDED) window.parent.postMessage(msg, '*');
+}
+
+function embedScrollToTop() {
+  embedPost({ type: 'quiz-fc:scrollTop' });
+}
+
+if (IS_EMBEDDED) {
+  document.documentElement.classList.add('embedded');
+
+  let lastHeight = 0;
+  const sendHeight = () => {
+    const h = Math.ceil(document.body.getBoundingClientRect().height);
+    if (h && h !== lastHeight) {
+      lastHeight = h;
+      embedPost({ type: 'quiz-fc:height', height: h });
+    }
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(sendHeight).observe(document.body);
+  window.addEventListener('load', sendHeight);
+  setInterval(sendHeight, 1000); // respaldo por si cambia algo que el observador no detecta
+
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.type !== 'quiz-fc:viewport') return;
+    const root = document.documentElement.style;
+    root.setProperty('--vis-top', Math.max(0, Number(d.top) || 0) + 'px');
+    root.setProperty('--vis-h', Math.max(200, Number(d.height) || 0) + 'px');
+  });
+}
 const API_URL = "/api/results";
 
 /* ── Puntaje ──
@@ -343,6 +381,7 @@ function initSecretariaCombo() {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   $(id).classList.add('active');
+  embedScrollToTop();
 }
 
 async function startQuiz() {
